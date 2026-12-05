@@ -13,7 +13,7 @@ Currently hosted at <a href="https://souq.iium.edu.my">souq.iium.edu.my</a> with
 | ![Listing page with filters](docs/screenshots/listing.png) | ![Product page](docs/screenshots/product.png) |
 
 <p align="center">
-  <img src="docs/screenshots/mobile.png" alt="Souq on mobile, with the bottom tab bar" width="640">
+  <img src="docs/screenshots/mobile.png" alt="Souq on mobile: home page, ad page and footer, with the bottom tab bar" width="860">
 </p>
 
 <sub>Screenshots use the local demo data from `DemoSeeder`.</sub>
