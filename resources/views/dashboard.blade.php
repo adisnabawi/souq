@@ -22,6 +22,7 @@
             <div class="d-grid gap-2">
                 <a href="{{ route('ads') }}" class="btn btn-accent"><i class="far fa-edit me-1"></i> Post a new ad</a>
                 <a href="{{ route('like.list') }}" class="btn btn-outline-primary"><i class="far fa-heart me-1"></i> My likes</a>
+                <a href="{{ route('account.edit') }}" class="btn btn-outline-secondary"><i class="fas fa-cog me-1"></i> Account settings</a>
                 <a href="{{ route('profile.index', ['id' => Auth::id()]) }}" class="btn btn-link text-muted-souq">View public profile</a>
             </div>
         </div>
@@ -34,6 +35,17 @@
                 <p>{{ $products->total() }} {{ Str::plural('ad', $products->total()) }} in total</p>
             </div>
         </div>
+
+        @unless(Auth::user()->phone)
+            <div class="alert alert-info d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <span><i class="fas fa-phone-alt me-1"></i> Add a phone number so signed-in buyers can call or WhatsApp you.</span>
+                <a href="{{ route('account.edit') }}" class="btn btn-sm btn-primary">Add phone number</a>
+            </div>
+        @endunless
+
+        @if (session('status'))
+            <div class="alert alert-success"><i class="fas fa-check-circle me-1"></i> {{ session('status') }}</div>
+        @endif
 
         @if (request()->query('verified'))
             <div class="alert alert-success">Your email address has been verified.</div>
@@ -61,6 +73,7 @@
                         <div class="d-flex gap-2 align-self-md-center flex-shrink-0">
                             <a href="{{ route('ads.edit', ['id' => $product->ad_id]) }}" class="btn btn-outline-primary btn-sm"><i class="far fa-edit me-1"></i> Edit</a>
                             <a href="{{ route('ads.image', ['id' => $product->ad_id]) }}" class="btn btn-outline-secondary btn-sm"><i class="far fa-images me-1"></i> Pictures</a>
+                            <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deleteAdModal" data-action="{{ route('ads.destroy', ['id' => $product->ad_id]) }}" data-title="{{ $product->ad_title }}"><i class="far fa-trash-alt me-1"></i> Delete</button>
                         </div>
                     </div>
                 </div>
@@ -78,4 +91,6 @@
         <div class="mt-3 d-flex justify-content-center">{{ $products->links() }}</div>
     </div>
 </div>
+
+@include('partials.delete-ad-modal')
 @endsection

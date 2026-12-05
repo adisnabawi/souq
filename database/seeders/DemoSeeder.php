@@ -85,14 +85,15 @@ class DemoSeeder extends Seeder
     public function run(): void
     {
         $users = collect([
-            ['name' => 'Demo User', 'email' => 'demo@souq.test'],
-            ['name' => 'Aisyah Rahman', 'email' => 'aisyah@souq.test'],
-            ['name' => 'Hakim Ismail', 'email' => 'hakim@souq.test'],
-            ['name' => 'Nurul Izzah', 'email' => 'nurul@souq.test'],
+            ['name' => 'Demo User', 'email' => 'demo@souq.test', 'phone' => '012-345 6789'],
+            ['name' => 'Aisyah Rahman', 'email' => 'aisyah@souq.test', 'phone' => '013-222 3344'],
+            ['name' => 'Hakim Ismail', 'email' => 'hakim@souq.test', 'phone' => '019-876 5432'],
+            ['name' => 'Nurul Izzah', 'email' => 'nurul@souq.test', 'phone' => null],
         ])->map(fn (array $data) => User::firstOrCreate(
             ['email' => $data['email']],
             [
                 'name' => $data['name'],
+                'phone' => $data['phone'],
                 'password' => 'password',
                 'email_verified_at' => now(),
             ],

@@ -8,7 +8,9 @@
             <div class="avatar avatar-lg mx-auto mb-3">{{ Str::upper(Str::substr($poster->name, 0, 1)) }}</div>
             <h1 class="h5 mb-1">{{ $poster->name }}</h1>
             <p class="text-muted-souq small mb-3 text-break">{{ $poster->email }}</p>
-            <a href="mailto:{{ $poster->email }}" class="btn btn-primary btn-sm w-100"><i class="far fa-envelope me-1"></i> Contact seller</a>
+            <div class="text-start">
+                @include('partials.seller-contact', ['seller' => $poster, 'subject' => 'Souq'])
+            </div>
             <hr>
             <div class="small text-muted-souq"><strong class="text-body">{{ $ads->total() }}</strong> {{ Str::plural('ad', $ads->total()) }} posted</div>
         </div>

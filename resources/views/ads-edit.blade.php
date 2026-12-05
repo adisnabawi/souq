@@ -23,9 +23,13 @@
             <form action="{{ route('ads.edit.submit', ['id' => $ad->ad_id]) }}" method="post">
                 @csrf
                 @include('partials.ad-form', ['ad' => $ad, 'status' => $status])
-                <button type="submit" class="btn btn-primary btn-lg"><i class="far fa-save me-1"></i> Save changes</button>
+                <div class="d-flex flex-wrap justify-content-between gap-2">
+                    <button type="submit" class="btn btn-primary btn-lg"><i class="far fa-save me-1"></i> Save changes</button>
+                    <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteAdModal" data-action="{{ route('ads.destroy', ['id' => $ad->ad_id]) }}" data-title="{{ $ad->ad_title }}"><i class="far fa-trash-alt me-1"></i> Delete ad</button>
+                </div>
             </form>
         </div>
     </div>
 </div>
+@include('partials.delete-ad-modal')
 @endsection

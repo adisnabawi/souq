@@ -12,6 +12,7 @@ use App\Models\Subs;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -136,6 +137,26 @@ class AdsController extends Controller
         return redirect()
             ->route('ads.edit', ['id' => $ad->ad_id])
             ->with('status', 'Success update your ad');
+    }
+
+    /**
+     * Permanently delete one of the signed-in user's ads, with its pictures and likes.
+     */
+    public function destroy(Request $request, int $id): RedirectResponse
+    {
+        $ad = $this->findOwnAd($request, $id);
+        $files = Image::where('ad_id', $ad->ad_id)->pluck('im_url')->map(fn ($url) => basename($url));
+
+        DB::transaction(function () use ($ad) {
+            Image::where('ad_id', $ad->ad_id)->delete();
+            Likes::where('ad_id', $ad->ad_id)->delete();
+            $ad->delete();
+        });
+
+        // Files are removed only after the database changes succeed.
+        Storage::disk('public')->delete($files->all());
+
+        return redirect()->route('dashboard')->with('status', 'Your ad "' . $ad->ad_title . '" has been deleted.');
     }
 
     public function likes(Request $request): RedirectResponse

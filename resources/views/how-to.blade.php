@@ -66,7 +66,9 @@
                     <h5 class="mb-1">Manage it from your dashboard</h5>
                     <p class="text-muted-souq mb-0">
                         Open <a href="{{ route('dashboard') }}">My Dashboard</a> to edit the details, add or remove pictures,
-                        and change the status once the item is reserved or sold.
+                        change the status once the item is reserved or sold, or delete the ad.
+                        Add a phone number in <a href="{{ route('account.edit') }}">Account settings</a>
+                        so signed-in buyers can call or WhatsApp you.
                     </p>
                 </div>
             </div>
@@ -89,7 +91,7 @@
                 </li>
                 <li class="d-flex gap-3 mb-3">
                     <i class="far fa-envelope text-primary mt-1"></i>
-                    <span><strong>Contact the seller.</strong> The seller's contact details are on the ad page. Click their name to see their other ads.</span>
+                    <span><strong>Contact the seller.</strong> Email the seller from the ad page. <a href="{{ route('login') }}">Log in</a> to see their phone number and contact them by call or WhatsApp. Click their name to see their other ads.</span>
                 </li>
                 <li class="d-flex gap-3">
                     <i class="far fa-handshake text-primary mt-1"></i>
@@ -133,8 +135,9 @@
                 @foreach([
                     ['Is it really free?', 'Yes. Posting, browsing and liking ads costs nothing.'],
                     ['Who can use Souq?', 'Anyone in the community can browse. You need an account to post ads and save likes.'],
+                    ['Who can see my phone number?', 'Only signed-in users. Guests only see a prompt to log in. Adding a phone number is optional, and you can change or remove it in Account settings.'],
                     ['How do I mark my item as sold?', 'Go to My Dashboard, click Edit on the ad and change the status to Sold.'],
-                    ['How do I remove an ad?', 'Edit the ad and set its status to Withdrawn. It will no longer be shown to other users.'],
+                    ['How do I remove an ad?', 'To hide it for now, edit the ad and set its status to Withdrawn. To remove it for good, click Delete on the ad in My Dashboard. This permanently deletes the ad, its pictures and its likes.'],
                     ['Why was my picture rejected?', 'Only JPG and PNG images up to 5 MB are accepted, with up to 10 pictures per ad.'],
                     ['Who do I contact about a problem?', 'Email the site administrator. For security issues, please see the contact in the project README.'],
                 ] as $i => [$question, $answer])

@@ -110,7 +110,7 @@
                     <span class="small text-muted-souq text-break">{{ $product->poster->email }}</span>
                 </div>
             </div>
-            <a href="mailto:{{ $product->poster->email }}?subject={{ rawurlencode('Souq: ' . $product->ad_title) }}" class="btn btn-primary w-100"><i class="far fa-envelope me-1"></i> Contact seller</a>
+            @include('partials.seller-contact', ['seller' => $product->poster, 'subject' => 'Souq: ' . $product->ad_title])
         </div>
         @endif
 

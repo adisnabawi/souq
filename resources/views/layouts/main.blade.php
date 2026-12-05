@@ -63,6 +63,7 @@
                             <li><a class="dropdown-item" href="{{ route('dashboard') }}"><i class="fas fa-th-large fa-fw me-2"></i>My Dashboard</a></li>
                             <li><a class="dropdown-item" href="{{ route('like.list') }}"><i class="far fa-heart fa-fw me-2"></i>My Likes</a></li>
                             <li><a class="dropdown-item" href="{{ route('profile.index', ['id' => Auth::id()]) }}"><i class="far fa-user fa-fw me-2"></i>Public Profile</a></li>
+                            <li><a class="dropdown-item" href="{{ route('account.edit') }}"><i class="fas fa-cog fa-fw me-2"></i>Account Settings</a></li>
                             <li><hr class="dropdown-divider"></li>
                             <li>
                                 <form method="POST" action="{{ route('logout') }}">

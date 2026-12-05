@@ -7,6 +7,14 @@ Currently hosted at <a href="https://souq.iium.edu.my">souq.iium.edu.my</a> with
 ## Screenshot
 ![souq](https://user-images.githubusercontent.com/11766368/121942667-524b2b80-cd83-11eb-8f0b-b1117b0783a4.png)
 
+## Features
+
+- Post free ads with up to 10 pictures, then edit, mark as reserved/sold, withdraw or delete them
+- Browse and search by category, sub-category, campus and price, with sorting
+- Like ads and keep them in "My Likes"
+- Public seller profiles. A seller's phone number (optional, set in Account settings) is only shown to signed-in users, with Call and WhatsApp buttons
+- "How To" guide with safety tips and an FAQ
+
 ## Requirements
 
 - PHP **8.4** or newer (extensions: `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `gd`)
@@ -85,7 +93,8 @@ Version 2 moves the app to Laravel 13 and PHP 8.4. If you are upgrading an exist
 2. Run `composer install`, then `php artisan migrate`. A new migration adds the tables Laravel 11+ uses for sessions, cache, queued jobs and password resets. It skips any table that already exists.
 3. Rebuild the assets with `npm install && npm run build` (Laravel Mix was replaced by Vite).
 4. Review your `.env` against `.env.example`. A few keys were renamed in recent Laravel versions, for example `CACHE_DRIVER` → `CACHE_STORE` and `FILESYSTEM_DRIVER` → `FILESYSTEM_DISK`. The old `CACHE_DRIVER` key is still honoured as a fallback.
-5. Uploaded pictures now go to the `public` disk (`storage/app/public`), which is the same folder used before. Run `php artisan storage:link` if `public/storage` is missing.
+5. A new migration adds an optional `phone` column to `users`.
+6. Uploaded pictures now go to the `public` disk (`storage/app/public`), which is the same folder used before. Run `php artisan storage:link` if `public/storage` is missing.
 
 ## Security
 

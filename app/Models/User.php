@@ -22,6 +22,7 @@ class User extends Authenticatable
     protected $fillable = [
         'name',
         'email',
+        'phone',
         'password',
     ];
 
@@ -33,6 +34,7 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'phone',
     ];
 
     /**
@@ -46,6 +48,32 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    /**
+     * Validation rules for the optional phone number.
+     *
+     * @return list<string>
+     */
+    public static function phoneRules(): array
+    {
+        return ['nullable', 'string', 'max:20', 'regex:/^\+?[0-9][0-9\s\-]{6,18}$/'];
+    }
+
+    /**
+     * Phone number in international digits only (e.g. 60123456789), for
+     * tel: and WhatsApp links. Malaysian local numbers starting with 0 get
+     * the 60 country code.
+     */
+    public function phoneDigits(): ?string
+    {
+        if (! $this->phone) {
+            return null;
+        }
+
+        $digits = preg_replace('/\D+/', '', $this->phone);
+
+        return str_starts_with($digits, '0') ? '6' . $digits : $digits;
     }
 
     /**

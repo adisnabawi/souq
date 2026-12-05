@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AdsController;
 use App\Http\Controllers\IndexController;
 use App\Http\Controllers\ListingController;
@@ -17,6 +18,10 @@ Route::post('/post-ad/subcategory', [AdsController::class, 'subcategory'])
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [IndexController::class, 'dashboard'])->name('dashboard');
+    Route::get('/account', [AccountController::class, 'edit'])->name('account.edit');
+    Route::patch('/account', [AccountController::class, 'update'])
+        ->middleware('throttle:10,1')
+        ->name('account.update');
 
     Route::get('/post-ad', [AdsController::class, 'index'])->name('ads');
     Route::post('/post-ad/submit', [AdsController::class, 'create'])
@@ -32,6 +37,7 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/edit-ad/{id}', [AdsController::class, 'edit'])->name('ads.edit');
         Route::post('/edit-ad/submit/{id}', [AdsController::class, 'update'])->name('ads.edit.submit');
+        Route::delete('/ads/{id}', [AdsController::class, 'destroy'])->name('ads.destroy');
     });
 
     Route::middleware('throttle:60,1')->group(function () {
