@@ -4,7 +4,19 @@
     <meta charset="utf-8">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="icon" href="{{ url('logo_crop.png') }}" type="image/png" sizes="16x16">
+    <link rel="icon" href="{{ url('favicon.svg') }}" type="image/svg+xml">
+    <link rel="icon" href="{{ url('logo_crop.png') }}" type="image/png" sizes="180x180">
+    <link rel="apple-touch-icon" href="{{ url('logo_crop.png') }}">
+    <meta name="theme-color" content="#0f766e">
+    <script nonce="{{ Vite::cspNonce() }}">
+        (function (d) {
+            try { if (!sessionStorage.getItem('souqSeen')) { d.classList.add('souq-first'); sessionStorage.setItem('souqSeen', '1'); } } catch (e) {}
+            if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                d.classList.add('motion');
+                setTimeout(function () { if (!window.souqMotion) d.classList.remove('motion'); }, 2500);
+            }
+        })(document.documentElement);
+    </script>
     <title>Souq: @yield('title') - An easy gateway for students to do business</title>
     <meta name="description" content="@yield('description', 'A free community marketplace. Post your ads for free.')">
     <meta property="og:image" content="@yield('image')" />
@@ -16,9 +28,8 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg==" crossorigin="anonymous" referrerpolicy="no-referrer">
     @if(Route::currentRouteName() == 'product')
     <link rel="stylesheet" href="{{ url('gallery/jsgallery.css') }}" />
-    <script type="text/javascript" src="https://platform-api.sharethis.com/js/sharethis.js#property=60cabe7a8df958001949753f&product=inline-share-buttons" async="async"></script>
     @endif
-    <link rel="stylesheet" href="{{ asset('css/main.css') }}?v=2">
+    <link rel="stylesheet" href="{{ asset('css/main.css') }}?v=3">
 </head>
 <body>
     @php
@@ -27,7 +38,7 @@
     <nav class="navbar navbar-expand-lg souq-navbar sticky-top" aria-label="Main navigation">
         <div class="container">
             <a class="navbar-brand me-lg-4" href="{{ route('index') }}">
-                <img src="{{ url('logo.png') }}" alt="Souq" height="40">
+                <x-logo :size="36" once aria-label="Souq home" />
             </a>
 
             {{-- Mobile: quick search + menu button --}}
@@ -40,7 +51,7 @@
 
             <div class="offcanvas offcanvas-end souq-drawer" tabindex="-1" id="mainNav" aria-labelledby="mainNavLabel">
                 <div class="offcanvas-header">
-                    <img src="{{ url('logo.png') }}" alt="Souq" height="34" id="mainNavLabel">
+                    <x-logo :size="32" id="mainNavLabel" aria-label="Souq menu" />
                     <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close menu"></button>
                 </div>
 
@@ -168,7 +179,7 @@
     @if(Route::currentRouteName() == 'product')
     <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs" crossorigin="anonymous"></script>
     <script src="{{ url('gallery/jquery.jsgallery.min.js') }}"></script>
-    <script>
+    <script nonce="{{ Vite::cspNonce() }}">
     $("body").jsgallery({
         imgSelector: "#carouselSouq img",
         currentImage: 0,
@@ -180,6 +191,7 @@
     });
     </script>
     @endif
+    <script src="{{ asset('js/motion.js') }}?v=1" defer></script>
     @stack('scripts')
 </body>
 </html>

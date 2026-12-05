@@ -32,7 +32,7 @@ class AppServiceProvider extends ServiceProvider
         // Only query categories when the footer is actually rendered, so
         // artisan commands (e.g. migrate on an empty database) still work.
         View::composer('layouts.footer', function ($view) {
-            $view->with('category', Category::with('subcategory')->get()->split(3));
+            $view->with('categories', Category::with('subcategory')->orderBy('cat_id')->get());
         });
     }
 }

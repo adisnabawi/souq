@@ -119,7 +119,24 @@ v2 also includes a security pass:
 - Category, sub-category, location and status IDs are checked against the database. Listing filters are validated.
 - Rate limiting is applied to registration, password reset, ad posting, uploads and likes.
 - Password reset no longer reveals whether an email address is registered.
-- Security headers are sent: `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, and HSTS over HTTPS.
+- A strict Content Security Policy is sent on every page. Scripts only run from this site, the pinned CDNs or inline blocks carrying a per-request nonce, with no `unsafe-inline` or `unsafe-eval` for scripts. Plugins, framing by other sites and posting forms to other sites are blocked.
+- Other security headers: `Strict-Transport-Security` (over HTTPS), `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, `Cross-Origin-Resource-Policy` and `X-Permitted-Cross-Domain-Policies`. `X-Powered-By` is removed.
+- The ShareThis widget, which loaded third-party scripts and trackers, was replaced with plain share links.
+
+### Content Security Policy
+
+The policy is built in `app/Http/Middleware/SecurityHeaders.php`, with settings in `config/security.php`:
+
+| `.env` key | Default | What it does |
+| --- | --- | --- |
+| `CSP_ENABLED` | `true` | Turn the policy off entirely |
+| `CSP_REPORT_ONLY` | `false` | Report violations without blocking, to try a change safely |
+| `CSP_REPORT_URI` | empty | Where browsers send violation reports |
+| `HSTS_MAX_AGE` | `31536000` | HSTS lifetime in seconds |
+
+Any new inline `<script>` or `<style>` needs the nonce: `<script nonce="{{ Vite::cspNonce() }}">`. Loading from a new CDN means adding its origin in the middleware.
+
+In production also set `SESSION_SECURE_COOKIE=true` (HTTPS only). Laravel adds these headers to pages it renders. Static files (images, CSS, JS) are served by your web server, so add `X-Content-Type-Options: nosniff` and HSTS there too.
 
 ## Security Vulnerabilities
 

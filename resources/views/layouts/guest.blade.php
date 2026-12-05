@@ -6,11 +6,12 @@
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
         <title>{{ config('app.name', 'Souq') }}</title>
-        <link rel="icon" href="{{url('logo_crop.png')}}" type="image/png" sizes="16x16">
+        <link rel="icon" href="{{ url('favicon.svg') }}" type="image/svg+xml">
+        <link rel="icon" href="{{ url('logo_crop.png') }}" type="image/png" sizes="180x180">
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
-        <link rel="stylesheet" href="https://fonts.bunny.net/css?family=nunito:400,600,700&display=swap">
+        <link rel="stylesheet" href="https://fonts.bunny.net/css?family=inter:400,500,600,700,800&display=swap">
 
         <!-- Styles & scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])

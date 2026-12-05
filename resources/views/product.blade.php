@@ -116,9 +116,7 @@
 
         <div class="surface p-4">
             <div class="small text-uppercase fw-semibold text-muted-souq mb-3">Share this ad</div>
-            <div class="sharethis-inline-share-buttons"
-                 data-title="Souq - {{ $product->ad_title }}"
-                 data-image="{{ $product->image->isNotEmpty() ? url('storage/' . $product->image[0]->im_url) : url('empty.jpeg') }}"></div>
+            @include('partials.share-buttons', ['shareUrl' => url()->current(), 'shareText' => 'Souq - ' . $product->ad_title])
         </div>
     </div>
 </div>
@@ -137,3 +135,7 @@
 </section>
 @endif
 @endsection
+
+@push('scripts')
+<script src="{{ asset('js/share.js') }}" defer></script>
+@endpush
