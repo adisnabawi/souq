@@ -2,50 +2,27 @@
 @section('title', 'My Likes')
 
 @section('content')
-<div class="row">
-    <div class="col-md-4">
-        <h1>SOUQ: My Likes!</h1>
-        <h4>{{ Auth()->user()->name }}</h4>
-        <p>{{ Auth()->user()->email }}</p>
+<div class="section-title">
+    <div>
+        <h1 class="h3 mb-1"><i class="fas fa-heart text-danger me-2"></i>My Likes</h1>
+        <p>Ads you've saved, {{ Auth::user()->name }}</p>
     </div>
-    <div class="col-md-8">
-        <div class="row">
-        @foreach($ads as $product)
-        <div class="col-md-4" style="margin-bottom: 20px;">
-        <a href="{{ route('product', ['id'=>$product->ads['ad_id']]) }}" style="color:black;text-decoration:none">
-        <div class="card">
-            <div style="position: relative;">
-                @if($product->ads->image->isNotEmpty())
-                    <img src="{{ url('storage/' . $product->ads->image[0]['im_url']) }}" class="card-img-top"
-                    style="width: 100%; height:150px;object-fit:cover;"
-                        alt="...">
-                 @else
-                    <img src="{{ url('empty.jpeg') }}"  style="width: 100%; height:150px;object-fit:cover;"
-                        alt="...">
-                @endif
-                <div style="position: absolute;top: 10px;right: 16px;background-color:black;color:white;padding:5px">RM 
-                    {{ fmod($product->ads['ad_price'],1) !== 0.00 ? Str::limit(number_format($product->ads['ad_price'], 2),8): number_format($product->ads['ad_price']) }}</div>
-                <form action="{{ route('unlikes') }}" method="post">
-                    @csrf
-                    <input type="hidden" value="{{ $product->like_id }}" name="likeid">
-                    <button type="submit" class="likebtn like-bigger liked" style="left: 30px; top:20px">
-                        <i class="far fa-heart" style="vertical-align: text-top;"></i>
-                    </button>
-                </form>
-            </div>  
-            
-            <div class="card-body">
-                <p class="card-text hoverline">{{ Str::limit($product->ads['ad_title'], 25) }}</p>
-            </div>
-        </div>
-        </a>
-        </div>
-        @endforeach
-        {{ $ads->links() }}
-
-        </div>
-       
-    </div>
+    <a href="{{ route('listing') }}" class="btn btn-outline-primary btn-sm">Browse more ads</a>
 </div>
 
+@if($ads->isEmpty())
+    <div class="surface empty-state">
+        <i class="far fa-heart d-block"></i>
+        <h5 class="text-body">No likes yet</h5>
+        <p class="mb-3">Tap the heart on any ad to save it here.</p>
+        <a href="{{ route('listing') }}" class="btn btn-primary">Browse ads</a>
+    </div>
+@else
+    <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3">
+        @foreach($ads as $like)
+            <div class="col">@include('partials.ad-card', ['ad' => $like->ads])</div>
+        @endforeach
+    </div>
+    <div class="mt-4 d-flex justify-content-center">{{ $ads->links() }}</div>
+@endif
 @endsection

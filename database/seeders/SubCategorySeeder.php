@@ -3,7 +3,9 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 use App\Models\Subs;
+
 class SubCategorySeeder extends Seeder
 {
     /**
@@ -13,8 +15,13 @@ class SubCategorySeeder extends Seeder
      */
     public function run()
     {
-       
-        $subs =[
+        // Reference data: only seed an empty table so re-running db:seed is safe.
+        if (DB::table('subcategory')->exists()) {
+            return;
+        }
+
+
+        $subs = [
             [
                 'cat_id' => 1,
                 'sub_name' => 'Muslim Fashion',
@@ -101,6 +108,5 @@ class SubCategorySeeder extends Seeder
             ]
         ];
         Subs::insert($subs);
-
     }
 }

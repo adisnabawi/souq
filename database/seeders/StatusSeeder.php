@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 use App\Models\Status;
 
 class StatusSeeder extends Seeder
@@ -14,7 +15,12 @@ class StatusSeeder extends Seeder
      */
     public function run()
     {
-        $stats =[
+        // Reference data: only seed an empty table so re-running db:seed is safe.
+        if (DB::table('status')->exists()) {
+            return;
+        }
+
+        $stats = [
             [
                 'stat_id' => 1,
                 'stat_name' => 'On Sale',

@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 use App\Models\Location;
 
 class LocationSeeder extends Seeder
@@ -14,7 +15,12 @@ class LocationSeeder extends Seeder
      */
     public function run()
     {
-        $locs =[
+        // Reference data: only seed an empty table so re-running db:seed is safe.
+        if (DB::table('location')->exists()) {
+            return;
+        }
+
+        $locs = [
             [
                 'loc_id' => 1,
                 'loc_name' => 'All Campus',

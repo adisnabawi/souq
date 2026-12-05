@@ -3,6 +3,8 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+
 class CategorySeeder extends Seeder
 {
     /**
@@ -12,6 +14,11 @@ class CategorySeeder extends Seeder
      */
     public function run()
     {
+        // Reference data: only seed an empty table so re-running db:seed is safe.
+        if (DB::table('category')->exists()) {
+            return;
+        }
+
         DB::table('category')->insert([
             'cat_id' => 1,
             'cat_name' => 'Fashion',

@@ -26,7 +26,7 @@ class UpdateSubcategoryAddIndex extends Migration
     public function down()
     {
         Schema::table('subcategory', function (Blueprint $table) {
-            $table->dropIndex(['sub_name']); 
+            $table->dropIndex(['sub_name']);
         });
     }
 }

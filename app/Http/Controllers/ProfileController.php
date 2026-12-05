@@ -2,21 +2,21 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Ads;
 use App\Models\User;
+use Illuminate\View\View;
 
 class ProfileController extends Controller
 {
-    public function index(Request $request)
+    public function index(int $id): View
     {
-        $poster = User::select('name', 'id', 'email')->where('id', $request->id)->first();
-        if($poster){
-            $ads = Ads::with('image', 'status')->where('user_id', $request->id)->latest()->paginate(12);
-            return view('profile.public', compact('poster', 'ads'));
-        }else {
-            abort(404);
-        }
-        
+        $poster = User::select('name', 'id', 'email', 'phone')->findOrFail($id);
+        $ads = Ads::with('image', 'status', 'category', 'location', 'likes')
+            ->whereNotIn('stat_id', [4])
+            ->where('user_id', $poster->id)
+            ->latest()
+            ->paginate(12);
+
+        return view('profile.public', compact('poster', 'ads'));
     }
 }

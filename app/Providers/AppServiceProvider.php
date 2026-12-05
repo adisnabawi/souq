@@ -2,34 +2,37 @@
 
 namespace App\Providers;
 
-use Illuminate\Support\ServiceProvider;
-use Illuminate\Pagination\Paginator;
 use App\Models\Category;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\View;
+use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
     /**
      * Register any application services.
-     *
-     * @return void
      */
-    public function register()
+    public function register(): void
     {
         //
     }
 
     /**
      * Bootstrap any application services.
-     *
-     * @return void
      */
-    public function boot()
+    public function boot(): void
     {
-        $category = Category::with('subcategory')->get();
-        $groups = $category->split(3);
-        $groups->toArray();
-        View::share('category',$groups);
         Paginator::useBootstrap();
+
+        Password::defaults(fn () => $this->app->isProduction()
+            ? Password::min(8)->mixedCase()->numbers()->uncompromised()
+            : Password::min(8));
+
+        // Only query categories when the footer is actually rendered, so
+        // artisan commands (e.g. migrate on an empty database) still work.
+        View::composer('layouts.footer', function ($view) {
+            $view->with('category', Category::with('subcategory')->get()->split(3));
+        });
     }
 }

@@ -2,85 +2,106 @@
 @section('title', 'Welcome to SOUQ')
 
 @section('content')
-<div class="row">
-    <div class="col-md-4">
-    <h1>SOUQ</h1>
-    <h4>A marketplace for IIUM Community</h4>
-    <p>Students and staff can post their ads free of charge. No more paying for advertisements</p>
-    </div>
-    <div class="col-md-8">
-        <div id="carouselExampleControls" class="carousel slide" data-bs-ride="carousel">
-            <div class="carousel-inner">
-                <div class="carousel-item active">
-                    <a href="https://eshop.iium.edu.my/product/iium-mask-black-557-2/">
-                    <img src="https://eshop.iium.edu.my/wp-content/uploads/slider2/slider-mask.jpeg" class="d-block w-100" alt="...">
-                    </a>
-                
-                </div>
-                <div class="carousel-item">
-                <img src="https://eshop.iium.edu.my/wp-content/uploads/2021/05/Sampul-Duit-Raya-Available.png" class="d-block w-100" alt="...">
-                </div>
-            </div>
-            <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleControls" data-bs-slide="prev">
-                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                <span class="visually-hidden">Previous</span>
-            </button>
-            <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleControls" data-bs-slide="next">
-                <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                <span class="visually-hidden">Next</span>
-            </button>
-            </div>
-    </div>
-</div>
+<section class="hero mb-5">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+            <span class="badge rounded-pill text-bg-light text-uppercase fw-semibold mb-3">Free for the community</span>
+            <h1 class="mb-3">Buy and sell around campus, free.</h1>
+            <p class="lead mb-4">Students and staff post ads for free. Find textbooks, gadgets, fashion and services from people near you.</p>
 
+            <form action="{{ route('listing') }}" method="get" class="hero-search d-flex gap-2" role="search">
+                <span class="d-flex align-items-center ps-2 text-muted"><i class="fas fa-search"></i></span>
+                <input type="search" name="q" class="form-control form-control-lg" placeholder="What are you looking for?" aria-label="Search ads">
+                <button class="btn btn-primary px-4" type="submit">Search</button>
+            </form>
 
-<div class="row" style="margin-top: 20px;">
-    <h2>Browse Categories</h2>
-    <p>From books, stationaries to laptop and beyonds</p>
-    <div class="horizontal-scrollable row flex-row flex-nowrap mt-4 pb-4 pt-2">
-    @foreach($cats as $cat)
-        <div class="col-5 text-center" style="padding: 5px;width:200px">
-            <a href="{{ route('listing') . '?category=' . $cat->cat_id }}">
-            <img src="{{ url($cat->cat_image) }}" class="card-img-top" alt="{{ $cat->cat_sname}}" style="height: 50px;width:50px;">
-            </a>
-            <p class="card-text">{{ $cat->cat_name }}</p>
+            <div class="d-flex gap-4 mt-4">
+                <div class="hero-stat"><strong>{{ number_format($stats['ads']) }}</strong> active ads</div>
+                <div class="hero-stat"><strong>{{ number_format($stats['sellers']) }}</strong> sellers</div>
+                <div class="hero-stat"><strong>RM 0</strong> to post</div>
+            </div>
         </div>
-    @endforeach
-        <div class="col-5 text-center" style="padding: 5px;width:200px">
-            <a href="{{ route('listing') }}">
-            <img src="{{ url('more.png') }}" class="card-img-top" alt="More" style="height: 50px;width:50px;">
-            </a>
-            <p class="card-text">All Categories</p>
+        <div class="col-lg-5 text-center d-none d-lg-block">
+            <div class="bg-white rounded-4 p-4 shadow-lg d-inline-block">
+                <img src="{{ url('logo.png') }}" alt="Souq" style="max-width: 260px" class="img-fluid">
+            </div>
+            <div class="mt-4">
+                <a href="{{ route('ads') }}" class="btn btn-accent btn-lg"><i class="far fa-edit me-1"></i> Post your ad now</a>
+            </div>
         </div>
     </div>
-</div>
+</section>
 
-<div style="margin-top: 30px;margin-bottom:20px">
-    <h2>New Ads</h2>
-    <p>Get the latest listing</p>
-    <div class="horizontal-scrollable row flex-row flex-nowrap mt-4 pb-4 pt-2">
-            @foreach($products as $product)
-                <div class="col-5" style="padding: 5px;width:200px">
-                    <div style="position:relative">
-                    <a href="{{ route('product', ['id'=>$product->ad_id]) }}">
-                    @if($product->image->isNotEmpty())
-                    <img src="{{ url('storage/' . $product->image[0]['im_url']) }}" class="rounded float-left" style="width: 100%; height:150px;object-fit:cover;"
-                        alt="...">
-                    @else
-                    <img src="{{ url('empty.jpeg') }}" class="rounded float-left" style="width: 100%; height:150px;object-fit:cover;"
-                        alt="...">
-                    @endif
-                    </a>
-                    @if($product->stat_id != 1)
-                    <div style="position: absolute;top: 0px;right: 0px;background-color:red;color:white;padding:5px">{{$product->status['stat_name']}}</div>
-                    @endif
-                    <div style="position: absolute;top: 45px;left: 16px;background-color:black;color:white;padding:5px">RM 
-                    {{ fmod($product->ad_price,1) !== 0.00 ? Str::limit(number_format($product->ad_price, 2),8): number_format($product->ad_price) }}</div>
-                    <div style="position: absolute;bottom: 0px;left:0px;background-color:#efefefb3;padding:5px; text-overflow:ellipsis; overflow:hidden; white-space:nowrap;width:100%">{{$product->ad_title}}</div>
-                    </div>
-                </div>
+<section class="mb-5">
+    <div class="section-title">
+        <div>
+            <h2>Browse categories</h2>
+            <p>From books and stationery to laptops and beyond</p>
+        </div>
+    </div>
+    <div class="row row-cols-2 row-cols-sm-3 row-cols-lg-6 g-3">
+        @foreach($cats as $cat)
+        <div class="col">
+            <a href="{{ route('listing', ['category' => $cat->cat_id]) }}" class="surface category-tile h-100">
+                <span class="icon"><img src="{{ url($cat->cat_image) }}" alt=""></span>
+                {{ $cat->cat_name }}
+            </a>
+        </div>
+        @endforeach
+        <div class="col">
+            <a href="{{ route('listing') }}" class="surface category-tile h-100">
+                <span class="icon"><img src="{{ url('more.png') }}" alt=""></span>
+                All categories
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="mb-5">
+    <div class="section-title">
+        <div>
+            <h2>Fresh listings</h2>
+            <p>The latest ads from the community</p>
+        </div>
+        <a href="{{ route('listing') }}" class="btn btn-outline-primary btn-sm">View all <i class="fas fa-arrow-right ms-1"></i></a>
+    </div>
+
+    @if($products->isEmpty())
+        <div class="surface empty-state">
+            <i class="far fa-folder-open d-block"></i>
+            <p class="mb-3">No ads yet. Be the first to post one!</p>
+            <a href="{{ route('ads') }}" class="btn btn-primary">Post a free ad</a>
+        </div>
+    @else
+        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3">
+            @foreach($products as $ad)
+                <div class="col">@include('partials.ad-card', ['ad' => $ad])</div>
             @endforeach
+        </div>
+    @endif
+</section>
+
+<section class="surface p-4 p-lg-5">
+    <div class="section-title">
+        <div>
+            <h2>How Souq works</h2>
+            <p>Three steps to sell something you no longer need</p>
+        </div>
+        <a href="{{ route('howto') }}" class="btn btn-outline-primary btn-sm">Read the guide</a>
     </div>
-    
-</div>
+    <div class="row g-4">
+        <div class="col-md-4 d-flex gap-3">
+            <span class="step-number">1</span>
+            <div><h5 class="mb-1">Create an account</h5><p class="text-muted-souq mb-0">Sign up with your email. It's free.</p></div>
+        </div>
+        <div class="col-md-4 d-flex gap-3">
+            <span class="step-number">2</span>
+            <div><h5 class="mb-1">Post your ad</h5><p class="text-muted-souq mb-0">Add a title, price, category and a few clear pictures.</p></div>
+        </div>
+        <div class="col-md-4 d-flex gap-3">
+            <span class="step-number">3</span>
+            <div><h5 class="mb-1">Meet and deal</h5><p class="text-muted-souq mb-0">Buyers contact you. Meet on campus and mark the ad as sold.</p></div>
+        </div>
+    </div>
+</section>
 @endsection

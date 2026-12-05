@@ -1,186 +1,139 @@
 @extends('layouts.main')
 @section('title', $product->ad_title)
 @if($product->image->isNotEmpty())
-    @section('image',  url('storage/' . $product->image[0]->im_url) )
+    @section('image', url('storage/' . $product->image[0]->im_url))
 @else
-    @section('image',  url('empty.jpeg') )
+    @section('image', url('empty.jpeg'))
 @endif
-@section('description', $product->ad_title . ' ('. $product->category['cat_name'] .')')
+@section('description', $product->ad_title . ' (' . $product->category?->cat_name . ')')
+
 @section('content')
-<div class="row">
-    <div class="col-md-12" style="font-size: small;">
-        <nav aria-label="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="{{ route('index') }}">Home</a></li>
-            <li class="breadcrumb-item"><a href="{{ route('listing') . '?category=' . $product->cat_id }}">{{ $product->category['cat_name']}}</a></li>
-            <li class="breadcrumb-item active" aria-current="page">{{ Str::limit($product->ad_title, 30) }}</li>
-        </ol>
-        </nav>
-    </div>
-    <div class="col-md-8">
-    <h2>{{ $product->ad_title }} </h2>
-    <p>
-    <small>
-        @if($product->created_at->isToday())
-            {{ 'Today, ' . Carbon\Carbon::parse($product->created_at)->format('h:iA')}}
-        @else
-            Listed on {{ Carbon\Carbon::parse($product->created_at)->format('M d, h:iA / Y') }}
+<nav aria-label="breadcrumb" class="small">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ route('index') }}">Home</a></li>
+        <li class="breadcrumb-item"><a href="{{ route('listing', ['category' => $product->cat_id]) }}">{{ $product->category?->cat_name }}</a></li>
+        @if($product->subcategory)
+            <li class="breadcrumb-item"><a href="{{ route('listing', ['category' => $product->cat_id, 'subcategory' => $product->sub_id]) }}">{{ $product->subcategory->sub_name }}</a></li>
         @endif
-        | <span style="font-size:small"><i class="far fa-heart"></i> {{$totallike}} likes</span>
-    </small>
-    </p>
-    @if($product->image->isNotEmpty())
-    <div id="carouselSouq" class="carousel slide" data-bs-ride="carousel" style="position:relative">
-    
-        <div class="carousel-indicators" style="background-color: #00000063;">
-        @foreach($product->image as $image)
-            <button type="button" data-bs-target="#carouselSouq" data-bs-slide-to="{{$loop->index}}" class="{{ $loop->first ? 'active':'' }}" aria-current="{{ $loop->first ? 'true':'' }}"></button>
-        @endforeach
-        </div>
-        <div class="carousel-inner" style="height: 450px;object-fit:contain; background-color:#efefef" media="slider">
-        @foreach($product->image as $image)
-            <div class="carousel-item {{ $loop->first ? 'active':'' }}">
-            
-            <img src="{{ url('storage/' . $image->im_url) }}" class="d-block w-100" alt="..." style="height:450px;object-fit:contain;">
-            
-            </div>
-        @endforeach
-        </div>
-        <button class="carousel-control-prev" type="button" data-bs-target="#carouselSouq" data-bs-slide="prev">
-            <span class="carousel-control-prev-icon" aria-hidden="true" style="background-color: black;"></span>
-            <span class="visually-hidden">Previous</span>
-        </button>
-        <button class="carousel-control-next" type="button" data-bs-target="#carouselSouq" data-bs-slide="next">
-            <span class="carousel-control-next-icon" aria-hidden="true" style="background-color: black;"></span>
-            <span class="visually-hidden">Next</span>
-        </button>
-        @if($product->stat_id != 1)
-        <div style="position: absolute;top: 0px;background-color: red; color:white; padding:10px;width:100%; text-align:center">
-            <h4>{{$product->status['stat_name']}}</h4>
-        </div>
-        @endif
-        @if($product->likes == null)
-        <form action="{{ route('likes') }}" method="post">
-        @csrf
-                    <input type="hidden" value="{{$product->ad_id}}" name="id">
-        <button type="submit" class="likebtn like-bigger" style="left: 30px; top:20px">
-            <i class="far fa-heart" style="vertical-align: text-top;"></i>
-        </button>
-        </form>
-        @else
-        <form action="{{ route('unlikes') }}" method="post">
-             @csrf
-            <input type="hidden" value="{{ $product->likes['like_id'] }}" name="likeid">
-            <button type="submit" class="likebtn like-bigger liked" style="left: 30px; top:20px">
-                <i class="far fa-heart" style="vertical-align: text-top;"></i>
-            </button>
-        </form>
-        @endif
-    </div>
-    @else
-        <div style="position:relative">
-            <img src="{{ url('empty.jpeg') }}" class="rounded float-left" style="height:500px;width:100%;object-fit:contain;"
-                alt="...">
-            @if($product->stat_id != 1)
-            <div style="position: absolute;top: 0px;background-color:red;color:white;padding:10px;width:100%; text-align:center">
-                <h4>{{$product->status['stat_name']}}</h4>
-            </div>
-            @endif
-            @if($product->likes == null)
-            <form action="{{ route('likes') }}" method="post">
-            @csrf
-                        <input type="hidden" value="{{$product->ad_id}}" name="id">
-            <button type="submit" class="likebtn like-bigger" style="left: 30px; top:20px">
-                <i class="far fa-heart" style="vertical-align: text-top;"></i>
-            </button>
-            </form>
-            @else
-            <form action="{{ route('unlikes') }}" method="post">
-                @csrf
-                <input type="hidden" value="{{ $product->likes['like_id'] }}" name="likeid">
-                <button type="submit" class="likebtn like-bigger liked" style="left: 30px; top:20px">
-                    <i class="far fa-heart" style="vertical-align: text-top;"></i>
-                </button>
-            </form>
-            @endif
-        </div>
-    @endif
+        <li class="breadcrumb-item active" aria-current="page">{{ Str::limit($product->ad_title, 30) }}</li>
+    </ol>
+</nav>
 
-    <div style="margin-top:10px">
-    <h5>Description</h5>
-    <p>{!! nl2br($product->ad_description) !!}</p>
-    </div>
-    
-    </div>
-    <div class="col-md-4">
-       <table class="table table-bordered text-center align-middle">
-       <tr>
-        <td>Price</td>
-        <td><h3 style="color:red"><b>RM 
-        {{ fmod($product->ad_price,1) !== 0.00 ? number_format($product->ad_price, 2): number_format($product->ad_price) }}
-        </b></h3></td>
-       </tr>
-       <tr>
-        <td colspan="2">
-        <a href="{{ route('profile.index', ['id'=> $product->poster['id']]) }}">{{ $product->poster['name']}} </a><br>
-        <small>{{ $product->poster['email']}}</small>
-        </td>
-       </tr>
-       <tr>
-       <td>Category</td>
-       <td>{{ $product->category['cat_name'] }}</td>
-       </tr>
-       <tr>
-       <td>Sub-Category</td>
-       <td>{{ $product->subcategory['sub_name'] }}</td>
-       </tr>
-       <tr>
-        <td>Location</td>
-        <td>{{ $product->location['loc_name']}}</td>
-       </tr>
-       <tr>
-           <td colspan="2">
-               <p>Share this ad </p>
-               <div class="sharethis-inline-share-buttons" style="text-align: center;" 
-               data-title="Souq - {{$product->ad_title}}"
-               data-image="{{ $product->image->isNotEmpty() ? url('storage/' . $product->image[0]->im_url) :url('empty.jpeg')}}"
-               ></div>
-               <br>
-           </td>
-       </tr>
-       </table>
-    </div>
-
-    <div class="col-md-12">
-        <div class="row">
-        @if($others->isNotEmpty())
-        <div class="col-md-12" style="margin-top: 20px;"><h5>You may also like</h5></div>
-        @endif
-        @foreach($others as $ad)
-            <div class="col-md-3" style="margin-bottom: 20px;">
-                <a href="{{ route('product', ['id'=>$ad->ad_id]) }}" style="text-decoration: none;">
-                <div class="card">
-                    <div style="position:relative">
-                        @if($ad->image->isNotEmpty())
-                        <img src="{{ url('storage/' . $ad->image[0]['im_url']) }}" class="card-img-top" 
-                            alt="..." style="height: 150px;object-fit:cover; width:100%">
-                        @else
-                        <img src="{{ url('empty.jpeg') }}" class="rcard-img-top"
-                            alt="..." style="height: 150px;object-fit:contain;width:100%">
-                        @endif
-                        <div style="position: absolute;top: 8px;left: 16px;background-color:black;color:white;padding:5px">RM 
-                        {{ fmod($product->ad_price,1) !== 0.00 ? number_format($product->ad_price, 2): number_format($ad->ad_price) }}</div>
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="surface p-2 position-relative product-gallery">
+            @if($product->image->isNotEmpty())
+                <div id="carouselSouq" class="carousel slide" data-bs-ride="carousel">
+                    @if($product->image->count() > 1)
+                    <div class="carousel-indicators">
+                        @foreach($product->image as $image)
+                            <button type="button" data-bs-target="#carouselSouq" data-bs-slide-to="{{ $loop->index }}" class="{{ $loop->first ? 'active' : '' }}" @if($loop->first) aria-current="true" @endif aria-label="Picture {{ $loop->iteration }}"></button>
+                        @endforeach
                     </div>
-                    
-                    <div class="card-body hoverline">
-                        <p class="card-text" style="color:black;">{{  Str::limit($ad->ad_title,20)}}</p>
+                    @endif
+                    <div class="carousel-inner">
+                        @foreach($product->image as $image)
+                            <div class="carousel-item {{ $loop->first ? 'active' : '' }}">
+                                <img src="{{ url('storage/' . $image->im_url) }}" class="d-block w-100" alt="{{ $product->ad_title }} - picture {{ $loop->iteration }}">
+                            </div>
+                        @endforeach
                     </div>
+                    @if($product->image->count() > 1)
+                    <button class="carousel-control-prev" type="button" data-bs-target="#carouselSouq" data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                        <span class="visually-hidden">Previous</span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#carouselSouq" data-bs-slide="next">
+                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                        <span class="visually-hidden">Next</span>
+                    </button>
+                    @endif
                 </div>
-                </a>
+            @else
+                <div class="carousel-inner">
+                    <img src="{{ url('empty.jpeg') }}" class="d-block w-100" style="height:460px;object-fit:contain" alt="No picture">
+                </div>
+            @endif
+
+            @if($product->stat_id != 1 && $product->status)
+                <span class="ad-badge status-{{ $product->stat_id }}" style="font-size:.9rem">{{ $product->status->stat_name }}</span>
+            @endif
+            @include('partials.like-button', ['ad' => $product, 'class' => 'like-bigger'])
+        </div>
+
+        <div class="surface p-4 mt-4">
+            <h2 class="h5 mb-3">Description</h2>
+            <p class="mb-0" style="white-space: normal">{!! nl2br(e($product->ad_description)) !!}</p>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="surface p-4 mb-4">
+            <h1 class="h4 mb-2">{{ $product->ad_title }}</h1>
+            <div class="product-price mb-2">{{ $product->formatted_price }}</div>
+            <div class="small text-muted-souq mb-3">
+                <i class="far fa-clock me-1"></i>
+                @if($product->created_at->isToday())
+                    Today, {{ $product->created_at->format('h:iA') }}
+                @else
+                    Listed {{ $product->created_at->format('M d, Y') }}
+                @endif
+                <span class="mx-2">&middot;</span>
+                <i class="far fa-heart me-1"></i>{{ $totallike }} {{ Str::plural('like', $totallike) }}
             </div>
-        @endforeach
+
+            <dl class="row detail-list small">
+                <dt class="col-5">Category</dt>
+                <dd class="col-7">{{ $product->category?->cat_name }}</dd>
+                <dt class="col-5">Sub-category</dt>
+                <dd class="col-7">{{ $product->subcategory?->sub_name ?? '-' }}</dd>
+                <dt class="col-5">Location</dt>
+                <dd class="col-7">{{ $product->location?->loc_name ?? '-' }}</dd>
+                <dt class="col-5">Status</dt>
+                <dd class="col-7">{{ $product->status?->stat_name }}</dd>
+            </dl>
+
+            @auth
+                @if(Auth::id() === $product->user_id)
+                    <a href="{{ route('ads.edit', ['id' => $product->ad_id]) }}" class="btn btn-outline-primary w-100"><i class="far fa-edit me-1"></i> Edit this ad</a>
+                @endif
+            @endauth
+        </div>
+
+        @if($product->poster)
+        <div class="surface p-4 mb-4">
+            <div class="small text-uppercase fw-semibold text-muted-souq mb-3">Seller</div>
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="seller-avatar">{{ Str::upper(Str::substr($product->poster->name, 0, 1)) }}</div>
+                <div class="min-w-0">
+                    <a href="{{ route('profile.index', ['id' => $product->poster->id]) }}" class="fw-bold d-block text-truncate">{{ $product->poster->name }}</a>
+                    <span class="small text-muted-souq text-break">{{ $product->poster->email }}</span>
+                </div>
+            </div>
+            @include('partials.seller-contact', ['seller' => $product->poster, 'subject' => 'Souq: ' . $product->ad_title])
+        </div>
+        @endif
+
+        <div class="surface p-4">
+            <div class="small text-uppercase fw-semibold text-muted-souq mb-3">Share this ad</div>
+            <div class="sharethis-inline-share-buttons"
+                 data-title="Souq - {{ $product->ad_title }}"
+                 data-image="{{ $product->image->isNotEmpty() ? url('storage/' . $product->image[0]->im_url) : url('empty.jpeg') }}"></div>
         </div>
     </div>
 </div>
 
+@if($others->isNotEmpty())
+<section class="mt-5">
+    <div class="section-title">
+        <h2>You may also like</h2>
+        <a href="{{ route('listing', ['category' => $product->cat_id]) }}" class="btn btn-outline-primary btn-sm">More in {{ $product->category?->cat_name }}</a>
+    </div>
+    <div class="row row-cols-2 row-cols-md-4 g-3">
+        @foreach($others as $ad)
+            <div class="col">@include('partials.ad-card', ['ad' => $ad])</div>
+        @endforeach
+    </div>
+</section>
+@endif
 @endsection
