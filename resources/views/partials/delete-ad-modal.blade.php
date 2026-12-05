@@ -25,7 +25,7 @@
 </div>
 
 @push('scripts')
-<script>
+<script nonce="{{ Vite::cspNonce() }}">
 document.getElementById('deleteAdModal').addEventListener('show.bs.modal', function (event) {
     var trigger = event.relatedTarget;
     document.getElementById('deleteAdForm').setAttribute('action', trigger.getAttribute('data-action'));

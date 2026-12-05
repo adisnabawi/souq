@@ -1,5 +1,5 @@
 {{-- Grid card for one ad. Expects $ad with image, status and likes loaded; location is optional. --}}
-<article class="surface ad-card">
+<article class="surface ad-card" data-reveal>
     <div class="ad-thumb">
         @if($ad->image->isNotEmpty())
             <img src="{{ url('storage/' . $ad->image->first()->im_url) }}" alt="{{ $ad->ad_title }}" loading="lazy">
