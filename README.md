@@ -4,8 +4,19 @@ An application built on the Laravel framework to post ads, like a marketplace. T
 
 Currently hosted at <a href="https://souq.iium.edu.my">souq.iium.edu.my</a> with some customization.
 
-## Screenshot
-![souq](https://user-images.githubusercontent.com/11766368/121942667-524b2b80-cd83-11eb-8f0b-b1117b0783a4.png)
+## Screenshots
+
+![Souq home page](docs/screenshots/home.png)
+
+| Browse ads | Ad details |
+| --- | --- |
+| ![Listing page with filters](docs/screenshots/listing.png) | ![Product page](docs/screenshots/product.png) |
+
+<p align="center">
+  <img src="docs/screenshots/mobile.png" alt="Souq on mobile, with the bottom tab bar" width="640">
+</p>
+
+<sub>Screenshots use the local demo data from `DemoSeeder`.</sub>
 
 ## Features
 
