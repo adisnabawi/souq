@@ -14,7 +14,7 @@ class StatusSeeder extends Seeder
      */
     public function run()
     {
-        $stats =[
+        $stats = [
             [
                 'stat_id' => 1,
                 'stat_name' => 'On Sale',

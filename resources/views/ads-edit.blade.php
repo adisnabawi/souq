@@ -17,7 +17,7 @@
         <h4>A marketplace for IIUM Community</h4>
         <p>Students and staff can post their ads free of charge. No more paying for advertisements</p>
     </div>
-    <div class="col-md-8" ng-app="myApp" ng-controller="myCtrl">
+    <div class="col-md-8">
         @if (session('status'))
             <div class="alert alert-success">
                 {{ session('status') }}
@@ -48,17 +48,15 @@
             </div>
             <div class="mb-3">
                 <label for="category" class="form-label">Category</label>
-                <select class="form-select" aria-label="category" ng-model="selectedCat" ng-change="update()" name="category" required>
+                <select class="form-select" aria-label="category" name="category" required data-subcategory-url="{{ route('subcategory') }}" data-subcategory-target="subcategory">
                     @foreach($cats as $cat)
-                    <option value="{{ $cat->cat_id}}">{{ $cat->cat_name }}</option>                    
+                    <option value="{{ $cat->cat_id}}" @selected($cat->cat_id == $ad->cat_id)>{{ $cat->cat_name }}</option>                    
                     @endforeach
                 </select>
             </div>
-            <div class="mb-3" ng-if="subcat != null">
+            <div class="mb-3" data-subcategory-wrapper hidden>
                 <label for="subcategory" class="form-label">Sub-Category</label>
-                <select class="form-select" aria-label="subcategory" name="subcategory" ng-model="selectedSub">
-                    <option ng-repeat="sub in subcat" value="@{{sub['sub_id'] }}">@{{sub['sub_name'] }}</option>
-                </select>
+                <select class="form-select" aria-label="subcategory" name="subcategory" id="subcategory" data-selected="{{ $ad->sub_id }}"></select>
             </div>
             <div class="mb-3">
                 <label for="location" class="form-label">Location</label>
@@ -79,26 +77,6 @@
         </form>
     </div>
 </div>
-<script>
-var app = angular.module('myApp', []);
-app.controller('myCtrl', function($scope, $http) {
-    $scope.selectedCat = '{{$ad->cat_id }}';
-    
-    $http.post("{{route('subcategory')}}", { 'id' : $scope.selectedCat })
-    .then(function(response) {
-        $scope.subcat = response.data;
-        $scope.selectedSub = '{{$ad->sub_id }}';
-    });
-
-    $scope.update = function() {
-        $http.post("{{route('subcategory')}}", { 'id' : $scope.selectedCat })
-        .then(function(response) {
-            $scope.subcat = response.data;
-            $scope.selectedSub = '{{$ad->sub_id }}';
-        });
-  
-    }
-});
-</script>
+<script src="{{ asset('js/subcategory.js') }}"></script>
 
 @endsection

@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Auth;
 class Ads extends Model
 {
     use HasFactory;
+
     protected $table = 'ads';
     protected $primaryKey = 'ad_id';
 
@@ -49,6 +50,5 @@ class Ads extends Model
             $id = Auth::user()->id;
         }
         return $this->hasOne(Likes::class, 'ad_id', 'ad_id')->where('user_id', $id);
-        
     }
 }

@@ -2,196 +2,212 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Http\UploadedFile;
-use App\Models\Category;
-use App\Models\Subs;
 use App\Models\Ads;
+use App\Models\Category;
 use App\Models\Image;
+use App\Models\Likes;
 use App\Models\Location;
 use App\Models\Status;
-use App\Models\Likes;
-use Auth;
+use App\Models\Subs;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 
 class AdsController extends Controller
 {
-    public function index()
+    /**
+     * Maximum number of pictures a single ad may have.
+     */
+    private const MAX_IMAGES_PER_AD = 10;
+
+    public function index(): View
     {
         $cats = Category::get();
         $subs = Subs::get();
         $locations = Location::get();
+
         return view('ads', compact('cats', 'subs', 'locations'));
     }
 
-    public function subcategory(Request $request)
+    public function subcategory(Request $request): JsonResponse
     {
-        $subs = Subs::where('cat_id', $request->id)->get();
+        $validated = $request->validate([
+            'id' => ['nullable', 'integer'],
+        ]);
+
+        $subs = Subs::where('cat_id', $validated['id'] ?? null)->get();
+
         return response()->json($subs);
     }
 
-    public function create(Request $request)
+    public function create(Request $request): RedirectResponse
     {
-        $request->validate([
-            'title' => 'required|max:200',
-            'description' => 'required',
-            'category' => 'required',
-            'price' => 'required|regex:/^[0-9]+(\.[0-9][0-9]?)?$/',
-        ]);
+        $validated = $request->validate($this->adRules($request));
 
-        $ad = new Ads;
-        $ad->ad_title = $request->title;
-        $ad->ad_description = $request->description;  
-        $ad->ad_price = $request->price;
-        $ad->cat_id = $request->category;
-        $ad->sub_id = $request->subcategory;
-        $ad->loc_id = $request->location;
-        $ad->user_id = Auth()->user()->id;
+        $ad = new Ads();
+        $this->fillAd($ad, $validated);
+        $ad->user_id = $request->user()->id;
         $ad->save();
-        if($ad) {
-            $adid = $ad->ad_id;
-            return redirect()->route('ads.image', ['id' => $adid])->with('status', 'Success created your ads');
-        }else {
-            return redirect()->back();
-        }
+
+        return redirect()
+            ->route('ads.image', ['id' => $ad->ad_id])
+            ->with('status', 'Success created your ads');
     }
 
-    public function image(Request $request)
+    public function image(Request $request, int $id): View
     {
-        $ad = Ads::where('ad_id', $request->id)->where('user_id', Auth()->user()->id)->first();
+        $ad = $this->findOwnAd($request, $id);
+        $imgs = Image::where('ad_id', $ad->ad_id)->get();
         $adid = $ad->ad_id;
-        if($ad) {
-            $imgs = Image::where('ad_id', $ad->ad_id)->get();
-            return view('ads-image', compact('ad','imgs', 'adid'));
-        }else {
-            abort(404);
-        }
-        
+
+        return view('ads-image', compact('ad', 'imgs', 'adid'));
     }
 
-    public function upload(Request $request)
+    public function upload(Request $request, int $id): RedirectResponse
     {
-        $ad = Ads::where('ad_id', $request->id)->where('user_id', Auth()->user()->id)->first();
-        if($ad){
-            $request->validate([
-                'image' => 'required|mimes:jpeg,jpg,png'
-            ]);
-            
-            $path = $request->file('image')->store('public');
-            if ($request->file('image')->isValid()) {
-                if (Storage::exists($path)){
-                    $ad = new Image;
-                    $ad->im_url = trim($path, 'public/');
-                    $ad->ad_id = $request->id;  
-                    $ad->user_id = Auth()->user()->id;
-                    $ad->save();
-                    return redirect()->back()->with('status', 'Success uploads');
-                }else {
-                    Storage::delete('public/' . trim($path, 'public/'));
-                    return redirect()->back()->withErrors(['FAILED TO UPLOAD']);
-                }
-                
-            }else {
-                return redirect()->back()->withErrors(['FAILED TO UPLOAD']);
-            }
-        }else {
-            abort(404);
+        $ad = $this->findOwnAd($request, $id);
+
+        $request->validate([
+            'image' => ['required', 'file', 'image', 'mimes:jpeg,jpg,png', 'max:5120'],
+        ]);
+
+        if (Image::where('ad_id', $ad->ad_id)->count() >= self::MAX_IMAGES_PER_AD) {
+            return back()->withErrors(['image' => 'An ad can have at most ' . self::MAX_IMAGES_PER_AD . ' pictures.']);
         }
-        
+
+        $file = $request->file('image');
+        if (! $file->isValid()) {
+            return back()->withErrors(['image' => 'FAILED TO UPLOAD']);
+        }
+
+        // Stored on the "public" disk under a random name generated by Laravel,
+        // never the client supplied filename.
+        $filename = $file->hashName();
+        if (! $file->storeAs('', $filename, 'public')) {
+            return back()->withErrors(['image' => 'FAILED TO UPLOAD']);
+        }
+
+        $image = new Image();
+        $image->im_url = $filename;
+        $image->ad_id = $ad->ad_id;
+        $image->user_id = $request->user()->id;
+        $image->save();
+
+        return back()->with('status', 'Success uploads');
     }
 
-    public function deleteimage(Request $request)
+    public function deleteimage(Request $request, int $id): RedirectResponse
     {
-        $image = Image::where('im_id', $request->id)->where('user_id', Auth()->user()->id)->first();
-        $imageURL = $image->im_url;
+        $image = Image::where('im_id', $id)
+            ->where('user_id', $request->user()->id)
+            ->firstOrFail();
+
+        Storage::disk('public')->delete(basename($image->im_url));
         $image->delete();
-        if($image){
-            $success = Storage::delete('public/' . $imageURL);
-            if($success) {
-                return redirect()->back()->with('status', 'Success delete picture');
-            }else {
-                return redirect()->back();
-            }
-            
-        }else {
-            abort(404);
-        }
-        
+
+        return back()->with('status', 'Success delete picture');
     }
 
-    public function edit(Request $request)
+    public function edit(Request $request, int $id): View
     {
-        $ad = Ads::where('ad_id', $request->id)->where('user_id', Auth()->user()->id)->first();
-        if($ad){
-            $cats = Category::get();
-            $locations = Location::get();
-            $status = Status::get();
-            return view('ads-edit', compact('ad', 'cats', 'locations', 'status'));
-        }else{
-            abort(404);
-        }
+        $ad = $this->findOwnAd($request, $id);
+        $cats = Category::get();
+        $locations = Location::get();
+        $status = Status::get();
+
+        return view('ads-edit', compact('ad', 'cats', 'locations', 'status'));
     }
 
-    public function update(Request $request)
+    public function update(Request $request, int $id): RedirectResponse
     {
-        $request->validate([
-            'title' => 'required|max:200',
-            'description' => 'required',
-            'category' => 'required',
-            'status' => 'required|integer',
-            'price' => 'required|regex:/^[0-9]+(\.[0-9][0-9]?)?$/',
+        $ad = $this->findOwnAd($request, $id);
+
+        $validated = $request->validate($this->adRules($request) + [
+            'status' => ['required', 'integer', Rule::exists('status', 'stat_id')],
         ]);
 
-        $ad = Ads::where('ad_id', $request->id)->where('user_id', Auth()->user()->id)->first();
-        
-        if($ad) {
-            $ad->ad_title = $request->title;
-            $ad->ad_description = $request->description;  
-            $ad->ad_price = $request->price;
-            $ad->cat_id = $request->category;
-            $ad->sub_id = $request->subcategory;
-            $ad->loc_id = $request->location;
-            $ad->stat_id = $request->status;
-            $ad->save();
-            $adid = $ad->ad_id;
-            return redirect()->route('ads.edit', ['id' => $adid])->with('status', 'Success update your ad');
-        }else {
-            abort(401);
-        }
+        $this->fillAd($ad, $validated);
+        $ad->stat_id = $validated['status'];
+        $ad->save();
+
+        return redirect()
+            ->route('ads.edit', ['id' => $ad->ad_id])
+            ->with('status', 'Success update your ad');
     }
 
-    public function likes(Request $request)
+    public function likes(Request $request): RedirectResponse
     {
-        $request->validate([
-            'id' => 'required|integer',
+        $validated = $request->validate([
+            'id' => ['required', 'integer', Rule::exists('ads', 'ad_id')],
         ]);
 
-        $ad = Ads::where('ad_id', $request->id)->first();
-        if($ad){
-            $exist = Likes::where('ad_id', $request->id)->where('user_id', Auth()->user()->id)->first();
-            if(!$exist){
-                $like = new Likes;
-                $like->ad_id = $request->id;  
-                $like->user_id = Auth()->user()->id;
-                $like->save();
-            }
-            return redirect()->back();
-        }else{
-            abort(404);
-        }
-    }
-
-    public function unlikes(Request $request)
-    {
-        $request->validate([
-            'likeid' => 'required|integer',
+        Likes::firstOrCreate([
+            'ad_id' => $validated['id'],
+            'user_id' => $request->user()->id,
         ]);
 
-        $ad = Likes::where('like_id', $request->likeid)->where('user_id', Auth()->user()->id)->first();
-        if($ad){
-            $ad->delete();
-        }
-        return redirect()->back();
+        return back();
     }
 
+    public function unlikes(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'likeid' => ['required', 'integer'],
+        ]);
+
+        Likes::where('like_id', $validated['likeid'])
+            ->where('user_id', $request->user()->id)
+            ->delete();
+
+        return back();
+    }
+
+    /**
+     * Find an ad that belongs to the signed in user, or fail with a 404.
+     */
+    private function findOwnAd(Request $request, int $id): Ads
+    {
+        return Ads::where('ad_id', $id)
+            ->where('user_id', $request->user()->id)
+            ->firstOrFail();
+    }
+
+    /**
+     * Validation rules shared by creating and updating an ad.
+     *
+     * @return array<string, mixed>
+     */
+    private function adRules(Request $request): array
+    {
+        return [
+            'title' => ['required', 'string', 'max:200'],
+            'description' => ['required', 'string', 'max:5000'],
+            'category' => ['required', 'integer', Rule::exists('category', 'cat_id')],
+            'subcategory' => [
+                'required',
+                'integer',
+                Rule::exists('subcategory', 'sub_id')->where('cat_id', $request->integer('category')),
+            ],
+            'location' => ['nullable', 'integer', Rule::exists('location', 'loc_id')],
+            'price' => ['required', 'regex:/^[0-9]{1,10}(\.[0-9][0-9]?)?$/'],
+        ];
+    }
+
+    /**
+     * Copy validated form values onto an ad.
+     *
+     * @param array<string, mixed> $validated
+     */
+    private function fillAd(Ads $ad, array $validated): void
+    {
+        $ad->ad_title = $validated['title'];
+        $ad->ad_description = $validated['description'];
+        $ad->ad_price = $validated['price'];
+        $ad->cat_id = $validated['category'];
+        $ad->sub_id = $validated['subcategory'];
+        $ad->loc_id = $validated['location'] ?? null;
+    }
 }

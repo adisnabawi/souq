@@ -14,7 +14,7 @@ class LocationSeeder extends Seeder
      */
     public function run()
     {
-        $locs =[
+        $locs = [
             [
                 'loc_id' => 1,
                 'loc_name' => 'All Campus',

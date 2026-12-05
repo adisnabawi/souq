@@ -37,7 +37,11 @@
                     <div style="position: relative;">
                         <img src="{{  url('storage/' .$img->im_url) }}" alt="" style="width: 100%;object-fit:cover">
                         <div style="position: absolute;bottom: 0px;background-color:#efefefb3;padding:5px;width:100%; text-align:center;">
-                            <a href="{{ route('ads.image.delete', ['id'=>$img->im_id]) }}" style="color:red"><i class="far fa-trash-alt"></i></a>
+                            <form action="{{ route('ads.image.delete', ['id' => $img->im_id]) }}" method="post" style="display:inline">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-link p-0" style="color:red" aria-label="Delete picture"><i class="far fa-trash-alt"></i></button>
+                            </form>
                         </div>
                     </div>
                 </div>

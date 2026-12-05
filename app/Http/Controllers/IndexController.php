@@ -2,24 +2,32 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\Models\Category;
 use App\Models\Ads;
-use App\Models\Image;
-use Auth;
+use App\Models\Category;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class IndexController extends Controller
 {
-    public function index()
+    public function index(): View
     {
         $cats = Category::get();
-        $products = Ads::with('image','status')->whereNotIn('stat_id', [4])->limit(8)->latest()->get();
+        $products = Ads::with('image', 'status')
+            ->whereNotIn('stat_id', [4])
+            ->latest()
+            ->limit(8)
+            ->get();
+
         return view('welcome', compact('cats', 'products'));
     }
 
-    public function dashboard()
+    public function dashboard(Request $request): View
     {
-        $products = Ads::with('image', 'category','status')->where('user_id', Auth()->user()->id)->latest()->paginate(3);
+        $products = Ads::with('image', 'category', 'status')
+            ->where('user_id', $request->user()->id)
+            ->latest()
+            ->paginate(3);
+
         return view('dashboard', compact('products'));
     }
 }

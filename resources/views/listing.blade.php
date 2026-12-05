@@ -1,7 +1,7 @@
 @extends('layouts.main')
 @section('title', 'List of ads')
 @section('content')
-<div class="row justify-content-center" ng-app="myApp" ng-controller="myCtrl">
+<div class="row justify-content-center">
     <div class="col-md-8">
         <div class="card" style="margin-bottom:20px">
         <div class="card-body">
@@ -22,18 +22,15 @@
                 </div>
 
                 <div class="col form-group" style="margin:2%; float:left;width:46%">
-                <select name="category" class="form-select" ng-model="selectedCat" ng-change="update()" >
+                <select name="category" class="form-select" data-subcategory-url="{{ route('subcategory') }}" data-subcategory-target="subcategory">
                     <option value="">Select categories</option>
                     @foreach($categories as $cat)
-                    <option value="{{ $cat->cat_id}}">{{ $cat->cat_name }}</option>                    
+                    <option value="{{ $cat->cat_id}}" @selected(request()->query('category') == $cat->cat_id)>{{ $cat->cat_name }}</option>                    
                     @endforeach
                 </select>
                 </div>
-                <div class="col form-group" ng-if="selectedCat !== ''" style="margin:2%; float:left; width:46%">
-                    <select class="form-select" name="subcategory" ng-model="selectedSub">
-                        <option value="">Select subcategories</option>
-                        <option ng-repeat="sub in subcat" value="@{{sub['sub_id'] }}">@{{sub['sub_name'] }}</option>
-                    </select>
+                <div class="col form-group" data-subcategory-wrapper hidden style="margin:2%; float:left; width:46%">
+                    <select class="form-select" name="subcategory" id="subcategory" data-placeholder="Select subcategories" data-selected="{{ request()->query('subcategory') }}"></select>
                 </div>
                 
                 <div class="col form-group" style="margin:2%; clear:both">
@@ -162,26 +159,6 @@
     <div class="col-md-8" style="margin-top: 20px;">{{ $ads->appends(request()->input())->links() }}</div>
 </div>
 
-<script>
-var app = angular.module('myApp', []);
-app.controller('myCtrl', function($scope, $http) {
-    $scope.selectedCat = '{{ Request::get("category") }}';
-    
-    $http.post("{{route('subcategory')}}", { 'id' : $scope.selectedCat })
-    .then(function(response) {
-        $scope.subcat = response.data;
-        $scope.selectedSub = '{{ Request::get("subcategory") }}';
-    });
-
-    $scope.update = function() {
-        $http.post("{{route('subcategory')}}", { 'id' : $scope.selectedCat })
-        .then(function(response) {
-            $scope.subcat = response.data;
-            $scope.selectedSub = '{{ Request::get("subcategory") }}';
-        });
-  
-    }
-});
-</script>
+<script src="{{ asset('js/subcategory.js') }}"></script>
 
 @endsection

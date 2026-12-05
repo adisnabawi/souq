@@ -108,7 +108,7 @@
 
     <div style="margin-top:10px">
     <h5>Description</h5>
-    <p>{!! nl2br($product->ad_description) !!}</p>
+    <p>{!! nl2br(e($product->ad_description)) !!}</p>
     </div>
     
     </div>

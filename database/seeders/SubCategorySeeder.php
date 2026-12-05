@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use App\Models\Subs;
+
 class SubCategorySeeder extends Seeder
 {
     /**
@@ -13,8 +14,8 @@ class SubCategorySeeder extends Seeder
      */
     public function run()
     {
-       
-        $subs =[
+
+        $subs = [
             [
                 'cat_id' => 1,
                 'sub_name' => 'Muslim Fashion',
@@ -101,6 +102,5 @@ class SubCategorySeeder extends Seeder
             ]
         ];
         Subs::insert($subs);
-
     }
 }
