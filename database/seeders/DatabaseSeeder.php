@@ -19,5 +19,10 @@ class DatabaseSeeder extends Seeder
             LocationSeeder::class,
             StatusSeeder::class,
         ]);
+
+        // Sample users and ads, only for local development.
+        if (app()->isLocal()) {
+            $this->call(DemoSeeder::class);
+        }
     }
 }

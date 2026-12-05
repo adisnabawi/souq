@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
@@ -50,5 +51,20 @@ class Ads extends Model
             $id = Auth::user()->id;
         }
         return $this->hasOne(Likes::class, 'ad_id', 'ad_id')->where('user_id', $id);
+    }
+
+    /**
+     * Price for display, e.g. "RM 1,200" or "RM 12.50".
+     *
+     * @return Attribute<string, never>
+     */
+    protected function formattedPrice(): Attribute
+    {
+        return Attribute::get(function (): string {
+            $price = (float) $this->ad_price;
+            $decimals = fmod($price, 1) !== 0.0 ? 2 : 0;
+
+            return 'RM ' . number_format($price, $decimals);
+        });
     }
 }

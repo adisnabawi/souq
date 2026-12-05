@@ -7,6 +7,7 @@ use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [IndexController::class, 'index'])->name('index');
+Route::get('/how-to', [IndexController::class, 'howTo'])->name('howto');
 Route::get('/list', [ListingController::class, 'index'])->name('listing');
 Route::get('/ads/{id}', [ListingController::class, 'product'])->whereNumber('id')->name('product');
 Route::get('/profile/{id}', [ProfileController::class, 'index'])->whereNumber('id')->name('profile.index');

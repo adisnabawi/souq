@@ -11,7 +11,8 @@ class ProfileController extends Controller
     public function index(int $id): View
     {
         $poster = User::select('name', 'id', 'email')->findOrFail($id);
-        $ads = Ads::with('image', 'status', 'category', 'subcategory', 'likes')
+        $ads = Ads::with('image', 'status', 'category', 'location', 'likes')
+            ->whereNotIn('stat_id', [4])
             ->where('user_id', $poster->id)
             ->latest()
             ->paginate(12);

@@ -32,6 +32,7 @@ php artisan key:generate
 
 php artisan migrate
 php artisan db:seed           # categories, sub-categories, locations and statuses
+                              # (+ demo users and ads when APP_ENV=local)
 php artisan storage:link      # makes uploaded ad pictures publicly reachable
 
 npm install
@@ -43,6 +44,23 @@ php artisan serve
 Open <http://localhost:8000>.
 
 > Compiled assets in `public/build` are not committed, so run `npm run build` on every deploy.
+
+## Demo data for local development
+
+`php artisan db:seed` also runs `DemoSeeder` when `APP_ENV=local`. It creates 4 demo accounts, 30 ads across every category with generated placeholder pictures, and some likes. You can also run it on its own:
+
+```bash
+php artisan db:seed --class=DemoSeeder
+```
+
+| Email | Password |
+| --- | --- |
+| `demo@souq.test` | `password` |
+| `aisyah@souq.test` | `password` |
+| `hakim@souq.test` | `password` |
+| `nurul@souq.test` | `password` |
+
+The seeder is safe to run more than once. It skips creating ads if the demo ads already exist. Never run it in production.
 
 ## Development
 

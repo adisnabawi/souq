@@ -1,15 +1,506 @@
+/* ==========================================================================
+   Souq - public site theme (on top of Bootstrap 5.3)
+   ========================================================================== */
+
+:root {
+    --souq-primary: #0f766e;
+    --souq-primary-dark: #115e59;
+    --souq-primary-soft: #ccfbf1;
+    --souq-accent: #f59e0b;
+    --souq-ink: #0f172a;
+    --souq-muted: #64748b;
+    --souq-surface: #ffffff;
+    --souq-bg: #f8fafc;
+    --souq-border: #e2e8f0;
+    --souq-radius: 14px;
+    --souq-shadow: 0 1px 2px rgb(15 23 42 / 6%), 0 4px 12px rgb(15 23 42 / 6%);
+    --souq-shadow-lg: 0 10px 30px rgb(15 23 42 / 12%);
+
+    --bs-body-font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --bs-body-color: var(--souq-ink);
+    --bs-body-bg: var(--souq-bg);
+    --bs-link-color: var(--souq-primary);
+    --bs-link-color-rgb: 15, 118, 110;
+    --bs-link-hover-color: var(--souq-primary-dark);
+    --bs-link-hover-color-rgb: 17, 94, 89;
+    --bs-primary: var(--souq-primary);
+    --bs-primary-rgb: 15, 118, 110;
+    --bs-border-radius: 10px;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+main {
+    flex: 1 0 auto;
+}
+
+h1, h2, h3, h4, h5 {
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+/* Buttons ---------------------------------------------------------------- */
+.btn-primary {
+    --bs-btn-bg: var(--souq-primary);
+    --bs-btn-border-color: var(--souq-primary);
+    --bs-btn-hover-bg: var(--souq-primary-dark);
+    --bs-btn-hover-border-color: var(--souq-primary-dark);
+    --bs-btn-active-bg: var(--souq-primary-dark);
+    --bs-btn-active-border-color: var(--souq-primary-dark);
+    --bs-btn-disabled-bg: var(--souq-primary);
+    --bs-btn-disabled-border-color: var(--souq-primary);
+    font-weight: 600;
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--souq-primary);
+    --bs-btn-border-color: var(--souq-primary);
+    --bs-btn-hover-bg: var(--souq-primary);
+    --bs-btn-hover-border-color: var(--souq-primary);
+    --bs-btn-active-bg: var(--souq-primary-dark);
+    font-weight: 600;
+}
+
+.btn-accent {
+    background: var(--souq-accent);
+    border-color: var(--souq-accent);
+    color: var(--souq-ink);
+    font-weight: 700;
+}
+
+.btn-accent:hover {
+    background: #d97706;
+    border-color: #d97706;
+    color: var(--souq-ink);
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--souq-primary);
+    box-shadow: 0 0 0 0.2rem rgb(15 118 110 / 20%);
+}
+
+.page-link {
+    color: var(--souq-primary);
+}
+
+.active > .page-link,
+.page-link.active {
+    background-color: var(--souq-primary);
+    border-color: var(--souq-primary);
+}
+
+.dropdown-item.active,
+.dropdown-item:active {
+    background-color: var(--souq-primary);
+}
+
+/* Navbar ----------------------------------------------------------------- */
+.souq-navbar {
+    background: rgb(255 255 255 / 92%);
+    backdrop-filter: saturate(180%) blur(8px);
+    border-bottom: 1px solid var(--souq-border);
+}
+
+.souq-navbar .nav-link {
+    color: var(--souq-muted);
+    font-weight: 500;
+    border-radius: 8px;
+    padding: 0.45rem 0.8rem !important;
+}
+
+.souq-navbar .nav-link:hover,
+.souq-navbar .nav-link.active {
+    color: var(--souq-primary);
+    background: var(--souq-primary-soft);
+}
+
+.souq-navbar .nav-search {
+    max-width: 380px;
+}
+
+/* Surfaces --------------------------------------------------------------- */
+.surface {
+    background: var(--souq-surface);
+    border: 1px solid var(--souq-border);
+    border-radius: var(--souq-radius);
+    box-shadow: var(--souq-shadow);
+}
+
+.section-title {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.section-title h2 {
+    font-size: 1.4rem;
+    margin: 0;
+}
+
+.section-title p {
+    color: var(--souq-muted);
+    margin: 0;
+}
+
+.text-muted-souq {
+    color: var(--souq-muted);
+}
+
+/* Hero ------------------------------------------------------------------- */
+.hero {
+    background:
+        radial-gradient(circle at 85% 20%, rgb(245 158 11 / 25%), transparent 40%),
+        linear-gradient(135deg, var(--souq-primary) 0%, #134e4a 100%);
+    color: #fff;
+    border-radius: 20px;
+    padding: 3rem 2.5rem;
+    overflow: hidden;
+}
+
+.hero h1 {
+    font-size: clamp(1.9rem, 4vw, 2.8rem);
+    font-weight: 800;
+}
+
+.hero p.lead {
+    color: rgb(255 255 255 / 85%);
+}
+
+.hero .hero-search {
+    background: #fff;
+    border-radius: 14px;
+    padding: 6px;
+    box-shadow: var(--souq-shadow-lg);
+}
+
+.hero .hero-search .form-control {
+    border: 0;
+    box-shadow: none;
+}
+
+.hero-stat {
+    font-size: 0.9rem;
+    color: rgb(255 255 255 / 80%);
+}
+
+.hero-stat strong {
+    display: block;
+    color: #fff;
+    font-size: 1.4rem;
+}
+
+/* Category tiles --------------------------------------------------------- */
+.category-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 1.2rem 0.5rem;
+    text-align: center;
+    color: var(--souq-ink);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.92rem;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.category-tile:hover {
+    color: var(--souq-primary);
+    border-color: var(--souq-primary);
+    transform: translateY(-3px);
+    box-shadow: var(--souq-shadow-lg);
+}
+
+.category-tile .icon {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--souq-primary-soft);
+}
+
+.category-tile img {
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+}
+
+/* Ad cards --------------------------------------------------------------- */
+.ad-card {
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ad-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--souq-shadow-lg);
+}
+
+.ad-card .ad-thumb {
+    position: relative;
+    display: block;
+    aspect-ratio: 4 / 3;
+    background: #eef2f6;
+}
+
+.ad-card .ad-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.ad-card .ad-body {
+    padding: 0.85rem 1rem 1rem;
+}
+
+.ad-card .ad-price {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--souq-primary);
+}
+
+.ad-card .ad-title {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 2.6em;
+    margin: 0.15rem 0 0.5rem;
+    color: var(--souq-ink);
+    font-weight: 600;
+    line-height: 1.3;
+    text-decoration: none;
+}
+
+.ad-card .ad-title::after {
+    /* Makes the whole card clickable while keeping the like button usable. */
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+}
+
+.ad-card .ad-meta {
+    font-size: 0.8rem;
+    color: var(--souq-muted);
+}
+
+.ad-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 2;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #fff;
+    background: #ef4444;
+}
+
+.ad-badge.status-3 {
+    background: var(--souq-accent);
+    color: var(--souq-ink);
+}
+
+.ad-photos {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    color: #fff;
+    background: rgb(15 23 42 / 70%);
+}
+
+/* Like button -------------------------------------------------------------- */
+.likebtn {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    color: #ef4444;
+    background: #fff;
+    box-shadow: var(--souq-shadow);
+    transition: transform 0.1s ease;
+}
+
+.likebtn:hover {
+    transform: scale(1.08);
+    color: #ef4444;
+}
+
+.likebtn.liked {
+    color: #fff;
+    background: #ef4444;
+}
+
+.like-bigger {
+    width: 48px;
+    height: 48px;
+    font-size: 1.3rem;
+}
+
+/* Listing filters ---------------------------------------------------------- */
+.filter-card .form-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--souq-muted);
+}
+
+/* Product page ------------------------------------------------------------- */
+.product-gallery .carousel-inner {
+    height: 460px;
+    border-radius: var(--souq-radius);
+    background: #eef2f6;
+}
+
+.product-gallery .carousel-item img {
+    height: 460px;
+    object-fit: contain;
+}
+
+.product-gallery .carousel-control-prev-icon,
+.product-gallery .carousel-control-next-icon {
+    padding: 1.1rem;
+    border-radius: 50%;
+    background-color: rgb(15 23 42 / 55%);
+    background-size: 50%;
+}
+
+.product-price {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--souq-primary);
+}
+
+.seller-avatar,
+.avatar {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    font-weight: 700;
+    color: var(--souq-primary-dark);
+    background: var(--souq-primary-soft);
+}
+
+.avatar-lg {
+    width: 72px;
+    height: 72px;
+    font-size: 1.6rem;
+}
+
+.detail-list {
+    margin: 0;
+}
+
+.detail-list dt {
+    font-weight: 500;
+    color: var(--souq-muted);
+}
+
+.detail-list dd {
+    font-weight: 600;
+    margin-bottom: 0.6rem;
+}
+
+/* How-to ------------------------------------------------------------------- */
+.step-number {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    font-weight: 800;
+    color: #fff;
+    background: var(--souq-primary);
+}
+
+.empty-state {
+    padding: 3rem 1rem;
+    text-align: center;
+    color: var(--souq-muted);
+}
+
+.empty-state i {
+    font-size: 2.5rem;
+    margin-bottom: 0.75rem;
+    color: #cbd5e1;
+}
+
+/* Footer ------------------------------------------------------------------- */
+.souq-footer {
+    background: #0f172a;
+    color: #cbd5e1;
+}
+
+.souq-footer h6 {
+    color: #fff;
+    font-weight: 700;
+}
+
+.souq-footer a {
+    color: #cbd5e1;
+    text-decoration: none;
+}
+
+.souq-footer a:hover {
+    color: #fff;
+    text-decoration: underline;
+}
+
+.souq-footer .footer-bottom {
+    border-top: 1px solid rgb(255 255 255 / 10%);
+    font-size: 0.85rem;
+}
+
+.footer-logo {
+    background: #fff;
+    border-radius: 10px;
+    padding: 6px 10px;
+}
+
+/* Legacy helpers still used in a few places -------------------------------- */
 .horizontal-scrollable {
     overflow-x: auto;
 }
 
 .listing-title {
-    text-decoration: none; 
-    color:#3a3a3a;
+    text-decoration: none;
+    color: var(--souq-ink);
 }
 
 .listing-title:hover {
-    text-decoration: underline; 
-    color:#3a3a3a;
+    text-decoration: underline;
+    color: var(--souq-ink);
+}
+
+a .hoverline:hover {
+    text-decoration: underline !important;
 }
 
 .jsgallery-container .gallery-arrow {
@@ -19,42 +510,5 @@
 
 .jsgallery-container #jsgall_close {
     font-size: 30px;
-    right: 0px;
-}
-
-a .hoverline:hover {
-    text-decoration: underline !important; 
-    color:black;
-}
-
-.likebtn{
-    position: absolute;
-    top: 8px;
-    left: 16px;
-    padding:5px; 
-    color:red; 
-    background-color:#fff;
-    border-radius:50%;
-    height:30px;
-    width:30px;
-    text-align: center;
-    box-shadow: 0 1px 1px 0 rgb(0 0 0 / 14%), 0 2px 1px -1px rgb(0 0 0 / 12%), 0 1px 3px 0 rgb(0 0 0 / 20%);
-    z-index: 100;
-    border: 0px;
-}
-
-.likebtn:hover {
-    background-color:rgba(255, 255, 255, 0.76);
-    color:red;
-}
-
-.like-bigger{
-    height:50px;
-    width: 50px;
-    font-size: 30px;
-}
-
-.liked {
-    background-color:red;
-    color:#fff;
+    right: 0;
 }

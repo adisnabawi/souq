@@ -84,7 +84,7 @@ class ListingController extends Controller
             ->whereNotIn('stat_id', [4])
             ->firstOrFail();
 
-        $others = Ads::with('image', 'category')
+        $others = Ads::with('image', 'status', 'location', 'likes')
             ->where('stat_id', 1)
             ->where('cat_id', $product->cat_id)
             ->where('ad_id', '!=', $product->ad_id)
@@ -99,8 +99,10 @@ class ListingController extends Controller
 
     public function mylikes(Request $request): View
     {
-        $ads = Likes::with('ads', 'ads.image')
+        $ads = Likes::with('ads.image', 'ads.status', 'ads.location', 'ads.likes')
             ->where('user_id', $request->user()->id)
+            ->whereHas('ads')
+            ->latest()
             ->paginate(12);
 
         return view('mylike', compact('ads'));

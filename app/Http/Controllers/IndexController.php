@@ -12,13 +12,23 @@ class IndexController extends Controller
     public function index(): View
     {
         $cats = Category::get();
-        $products = Ads::with('image', 'status')
+        $products = Ads::with('image', 'status', 'location', 'likes')
             ->whereNotIn('stat_id', [4])
             ->latest()
             ->limit(8)
             ->get();
 
-        return view('welcome', compact('cats', 'products'));
+        $stats = [
+            'ads' => Ads::where('stat_id', 1)->count(),
+            'sellers' => Ads::distinct()->count('user_id'),
+        ];
+
+        return view('welcome', compact('cats', 'products', 'stats'));
+    }
+
+    public function howTo(): View
+    {
+        return view('how-to');
     }
 
     public function dashboard(Request $request): View

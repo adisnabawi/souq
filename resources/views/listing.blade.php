@@ -1,164 +1,116 @@
 @extends('layouts.main')
 @section('title', 'List of ads')
+
+@php
+    $sortOptions = [
+        'newest' => 'Newest first',
+        'oldest' => 'Oldest first',
+        'pricelowtohigh' => 'Price: low to high',
+        'pricehightolow' => 'Price: high to low',
+    ];
+    $currentSort = array_key_exists(request()->query('sort'), $sortOptions) ? request()->query('sort') : 'newest';
+@endphp
+
 @section('content')
-<div class="row justify-content-center">
-    <div class="col-md-8">
-        <div class="card" style="margin-bottom:20px">
-        <div class="card-body">
-        <form action="{{ route('listing') }}" method="get">
-            <div class="form-row" style="display: inline-block; width:100%">
-                <div class="col form-group" style="margin:2%; float:left; width:46%;">
-                <input type="text" class="form-control" placeholder="What are you looking for?" name="q">
-                </div>
-
-                <div class="col form-group" style="margin:2%; float:left; width:46%">
-                <select name="location" class="form-select">
-                    @foreach($locations as $loc)
-                    <option value="{{ $loc->loc_id}}" {{ Request::get("location") == $loc->loc_id ? 'selected' :''}}>
-                        {{ $loc->loc_name }}
-                    </option>                    
-                    @endforeach
-                </select>
-                </div>
-
-                <div class="col form-group" style="margin:2%; float:left;width:46%">
-                <select name="category" class="form-select" data-subcategory-url="{{ route('subcategory') }}" data-subcategory-target="subcategory">
-                    <option value="">Select categories</option>
-                    @foreach($categories as $cat)
-                    <option value="{{ $cat->cat_id}}" @selected(request()->query('category') == $cat->cat_id)>{{ $cat->cat_name }}</option>                    
-                    @endforeach
-                </select>
-                </div>
-                <div class="col form-group" data-subcategory-wrapper hidden style="margin:2%; float:left; width:46%">
-                    <select class="form-select" name="subcategory" id="subcategory" data-placeholder="Select subcategories" data-selected="{{ request()->query('subcategory') }}"></select>
-                </div>
-                
-                <div class="col form-group" style="margin:2%; clear:both">
-                 <p style="color:#828282">PRICE</p>
-                <div class="row">
-                    <div class="col-md-6" style="margin-bottom: 5px;">
-                        <div class="row">
-                            <div class="col-2 text-center"><b>RM</b></div>
-                            <div class="col-10">
-                                <input type="number" class="form-control" placeholder="Minimum price" name="minprice" min="0" value="{{ Request::get("minprice") }}">
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-6" style="margin-bottom: 5px;">
-                        <div class="row">
-                            <div class="col-2 text-center"><b>RM</b></div>
-                            <div class="col-10">
-                                <input type="number" class="form-control" placeholder="Maximum price" name="maxprice" min="1" value="{{ Request::get("maxprice") }}">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                    
-                </div>
-                <div class="col form-group" style="margin:5px;clear:both">
-                <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i> Search Now</button>
-                </div>
-            </div>
-            </form>
-        </div>
-        </div>
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <h1 class="h3 mb-1">{{ $catname?->cat_name ?? 'All categories' }}</h1>
+        <p class="text-muted-souq mb-0">
+            <strong>{{ number_format($ads->total()) }}</strong> {{ Str::plural('ad', $ads->total()) }}
+            in {{ $locname?->loc_name ?? 'All Campus' }}
+            @if(request()->filled('q'))
+                matching "<strong>{{ request()->query('q') }}</strong>"
+            @endif
+        </p>
     </div>
-    <div class="col-md-8">
-        <div class="row">
-            <div class="col-lg-12" style="margin-bottom: 30px;">
-                <div class="row">
-                    <div class="col-8">
-                        <h6>
-                        Found <b>{{$ads->total()}}</b> 
-                        {{ $catname != null ?  $catname->cat_name : 'All Categories' }} in
-                        {{ $locname != null ?  $locname->loc_name : 'All Campus' }} 
-                        </h6>
-                    </div>
-                    <div class="col-4 text-end">
-                        <div class="dropdown">
-                        <a class="btn btn-secondary" href="#" role="button" id="dropdownMenuLink" data-bs-toggle="dropdown" aria-expanded="false">
-                         Sort <i class="fas fa-sort"></i>
-                        </a>
-
-                        <ul class="dropdown-menu" aria-labelledby="dropdownMenuLink">
-                            <li><a class="dropdown-item {{ Request::get('sort') == 'pricehightolow' ? 'active':''}}" href="{{ request()->fullUrlWithQuery(['sort' => 'pricehightolow']) }}">Price - High to Low</a></li>
-                            <li><a class="dropdown-item {{ Request::get('sort') == 'pricelowtohigh' ? 'active':''}}" href="{{ request()->fullUrlWithQuery(['sort' => 'pricelowtohigh']) }}">Price - Low to High</a></li>
-                            <li><a class="dropdown-item {{ Request::get('sort') == 'newest' || Request::get('sort') == null ? 'active':''}}" href="{{ request()->fullUrlWithQuery(['sort' => 'newest']) }}"> Newest</a></li>
-                            <li><a class="dropdown-item {{ Request::get('sort') == 'oldest' ? 'active':''}}" href="{{ request()->fullUrlWithQuery(['sort' => 'oldest']) }}">Older first</a></li>
-                        </ul>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            @foreach($ads as $ad)
-            <div class="col-lg-3">
-                <div style="position: relative;">
-                <a href="{{route('product', ['id'=>$ad->ad_id])}}">
-                    @if($ad->image->isNotEmpty())
-                    <img src="{{ url('storage/' . $ad->image[0]['im_url']) }}" class="rounded float-left" style="width: 100%; height:150px;object-fit:cover;object-position: top;"
-                        alt="...">
-                    @else
-                    <img src="{{ url('empty.jpeg') }}" class="rounded float-left" style="width: 100%; height:150px;object-fit:cover;"
-                        alt="...">
-                    @endif
-                </a>
-                    @if(count($ad->image) > 0)
-                    <div style="position: absolute;bottom: 8px;left: 16px;background-color:#4c4c4cd1;color:white;padding:5px">
-                        <small><i class="far fa-images"></i> {{ count($ad->image) }}</small>
-                    </div>
-                    @endif
-                    @if($ad->stat_id != 1)
-                    <div style="position: absolute;top: 0px;right: 0;background-color:red;color:white;padding:5px">
-                        {{ $ad->status['stat_name']}}
-                    </div>
-                    @endif
-                
-                    @if($ad->likes == null)
-                        <form action="{{ route('likes') }}" method="post">
-                        @csrf
-                        <input type="hidden" value="{{$ad->ad_id}}" name="id">
-                        <button type="submit" class="likebtn" style="height:30px;width:30px;">
-                            <i class="far fa-heart" style="vertical-align: text-top;"></i>
-                        </button>
-                        </form>
-                    @else
-                        <form action="{{ route('unlikes') }}" method="post">
-                        @csrf
-                        <input type="hidden" value="{{ $ad->likes['like_id'] }}" name="likeid">
-                        <button type="submit" class="likebtn liked" style="height:30px;width:30px;">
-                            <i class="far fa-heart" style="vertical-align: text-top;"></i>
-                        </button>
-                        </form>
-                    @endif
-                </div>
-            </div>
-            <div class="col-lg-6">
-                <a href="{{route('product', ['id'=>$ad->ad_id])}}" class="listing-title"><h5>{{$ad->ad_title}}</h5></a>
-                <p style="color:red;font-weight: bold;">RM 
-                {{ fmod($ad->ad_price,1) !== 0.00 ? number_format($ad->ad_price, 2): number_format($ad->ad_price) }}
-                </p>
-                <small>{{$ad->category['cat_name']}} > {{$ad->subcategory['sub_name']}}</small>
-            </div>
-            <div class="col-lg-3">
-                @if($ad->created_at->isToday())
-                <small><i class="far fa-clock"></i> {{ 'Today, ' . Carbon\Carbon::parse($ad->created_at)->format('h:iA')}}</small>
-                @else
-                <small><i class="far fa-clock"></i> {{ Carbon\Carbon::parse($ad->created_at)->format('M d, h:iA / Y')}}</small>
-                @endif
-                <br>
-                <small><i class="fas fa-map-marker"></i> {{ $ad->location['loc_name'] }}</small>
-            </div>
-            <div class="col-lg-12">
-            <hr>
-            </div>
+    <div class="dropdown">
+        <button class="btn btn-outline-secondary bg-white dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="fas fa-sort-amount-down me-1"></i> {{ $sortOptions[$currentSort] }}
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+            @foreach($sortOptions as $value => $label)
+                <li><a class="dropdown-item @if($currentSort === $value) active @endif" href="{{ request()->fullUrlWithQuery(['sort' => $value, 'page' => null]) }}">{{ $label }}</a></li>
             @endforeach
-        </div>
-        
+        </ul>
     </div>
-    <div class="col-md-8" style="margin-top: 20px;">{{ $ads->appends(request()->input())->links() }}</div>
 </div>
 
-<script src="{{ asset('js/subcategory.js') }}"></script>
+<div class="row g-4">
+    <aside class="col-lg-3">
+        <form action="{{ route('listing') }}" method="get" class="surface filter-card p-3 p-lg-4">
+            @if(request()->filled('sort'))
+                <input type="hidden" name="sort" value="{{ $currentSort }}">
+            @endif
 
+            <div class="mb-3">
+                <label for="q" class="form-label">Keyword</label>
+                <input type="search" id="q" class="form-control" placeholder="What are you looking for?" name="q" value="{{ request()->query('q') }}">
+            </div>
+
+            <div class="mb-3">
+                <label for="location" class="form-label">Campus</label>
+                <select name="location" id="location" class="form-select">
+                    @foreach($locations as $loc)
+                        <option value="{{ $loc->loc_id }}" @selected(request()->query('location') == $loc->loc_id)>{{ $loc->loc_name }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label for="category" class="form-label">Category</label>
+                <select name="category" id="category" class="form-select" data-subcategory-url="{{ route('subcategory') }}" data-subcategory-target="subcategory">
+                    <option value="">All categories</option>
+                    @foreach($categories as $cat)
+                        <option value="{{ $cat->cat_id }}" @selected(request()->query('category') == $cat->cat_id)>{{ $cat->cat_name }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div class="mb-3" data-subcategory-wrapper hidden>
+                <label for="subcategory" class="form-label">Sub-category</label>
+                <select class="form-select" name="subcategory" id="subcategory" data-placeholder="All sub-categories" data-selected="{{ request()->query('subcategory') }}"></select>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label">Price (RM)</label>
+                <div class="input-group">
+                    <input type="number" class="form-control" placeholder="Min" name="minprice" min="0" step="any" value="{{ request()->query('minprice') }}" aria-label="Minimum price">
+                    <span class="input-group-text">-</span>
+                    <input type="number" class="form-control" placeholder="Max" name="maxprice" min="0" step="any" value="{{ request()->query('maxprice') }}" aria-label="Maximum price">
+                </div>
+            </div>
+
+            <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-primary"><i class="fas fa-filter me-1"></i> Apply filters</button>
+                @if(request()->hasAny(['q', 'location', 'category', 'subcategory', 'minprice', 'maxprice']))
+                    <a href="{{ route('listing') }}" class="btn btn-link text-muted-souq">Clear all</a>
+                @endif
+            </div>
+        </form>
+    </aside>
+
+    <div class="col-lg-9">
+        @if($ads->isEmpty())
+            <div class="surface empty-state">
+                <i class="fas fa-search d-block"></i>
+                <h5 class="text-body">No ads found</h5>
+                <p class="mb-3">Try different keywords or remove some filters.</p>
+                <a href="{{ route('listing') }}" class="btn btn-outline-primary">Show all ads</a>
+            </div>
+        @else
+            <div class="row row-cols-2 row-cols-md-3 g-3">
+                @foreach($ads as $ad)
+                    <div class="col">@include('partials.ad-card', ['ad' => $ad])</div>
+                @endforeach
+            </div>
+            <div class="mt-4 d-flex justify-content-center">
+                {{ $ads->appends(request()->query())->links() }}
+            </div>
+        @endif
+    </div>
+</div>
 @endsection
+
+@push('scripts')
+<script src="{{ asset('js/subcategory.js') }}"></script>
+@endpush
