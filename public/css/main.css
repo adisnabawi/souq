@@ -512,3 +512,223 @@ a .hoverline:hover {
     font-size: 30px;
     right: 0;
 }
+
+/* Navigation: drawer on mobile, inline bar on desktop ---------------------- */
+.icon-btn {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border: 1px solid var(--souq-border);
+    border-radius: 12px;
+    color: var(--souq-ink);
+    background: #fff;
+    font-size: 1.05rem;
+    text-decoration: none;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.icon-btn:hover,
+.icon-btn:focus-visible {
+    color: var(--souq-primary);
+    border-color: var(--souq-primary);
+    background: var(--souq-primary-soft);
+}
+
+.avatar-sm {
+    width: 30px;
+    height: 30px;
+    font-size: 0.8rem;
+}
+
+.avatar-xs {
+    width: 24px;
+    height: 24px;
+    font-size: 0.7rem;
+}
+
+.min-w-0 {
+    min-width: 0;
+}
+
+.nav-icon {
+    width: 1.5rem;
+    margin-right: 0.6rem;
+    text-align: center;
+    color: var(--souq-muted);
+}
+
+@media (min-width: 992px) {
+    .souq-navbar .nav-icon {
+        display: none;
+    }
+}
+
+@media (max-width: 991.98px) {
+    /* backdrop-filter would trap the fixed-position drawer inside the navbar. */
+    .souq-navbar {
+        background: #fff;
+        backdrop-filter: none;
+    }
+
+    .souq-drawer {
+        --bs-offcanvas-width: min(340px, 88vw);
+        border-left: 0 !important;
+        border-radius: 20px 0 0 20px;
+        box-shadow: var(--souq-shadow-lg);
+    }
+
+    .souq-drawer,
+    .souq-drawer .offcanvas-header {
+        background: #fff;
+    }
+
+    .souq-drawer .navbar-nav {
+        width: 100%;
+    }
+
+    .souq-drawer .offcanvas-header {
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid var(--souq-border);
+    }
+
+    .souq-drawer .offcanvas-body {
+        display: flex;
+        flex-direction: column;
+        padding: 1rem 1rem 0;
+    }
+
+    .souq-drawer .nav-link {
+        display: flex;
+        align-items: center;
+        padding: 0.7rem 0.85rem !important;
+        border-radius: 12px;
+        color: var(--souq-ink);
+        font-weight: 500;
+    }
+
+    .souq-drawer .nav-link:hover,
+    .souq-drawer .nav-link.active {
+        color: var(--souq-primary);
+        background: var(--souq-primary-soft);
+    }
+
+    .souq-drawer .nav-link.active .nav-icon,
+    .souq-drawer .nav-link:hover .nav-icon {
+        color: var(--souq-primary);
+    }
+
+    .souq-drawer .nav-link.text-danger .nav-icon {
+        color: inherit;
+    }
+
+    .drawer-account {
+        padding: 1rem;
+        margin-bottom: 0.5rem;
+        border-radius: var(--souq-radius);
+        background: var(--souq-bg);
+        border: 1px solid var(--souq-border);
+    }
+
+    .drawer-label {
+        margin: 1rem 0.85rem 0.35rem;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--souq-muted);
+    }
+
+    .drawer-cta {
+        position: sticky;
+        bottom: 0;
+        margin-top: auto;
+        padding: 1rem 0;
+        background: linear-gradient(to top, #fff 75%, rgb(255 255 255 / 0%));
+    }
+
+    .drawer-cta .btn {
+        padding: 0.75rem;
+        border-radius: 12px;
+    }
+
+    /* Leave room for the bottom tab bar. */
+    body {
+        padding-bottom: calc(68px + env(safe-area-inset-bottom));
+    }
+}
+
+/* Mobile bottom tab bar ---------------------------------------------------- */
+.mobile-tabbar {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    /* Below the sticky navbar (1020) so the menu drawer covers it. */
+    z-index: 1015;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    align-items: end;
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    background: rgb(255 255 255 / 94%);
+    backdrop-filter: saturate(180%) blur(10px);
+    border-top: 1px solid var(--souq-border);
+    box-shadow: 0 -4px 16px rgb(15 23 42 / 6%);
+}
+
+.mobile-tabbar a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 4px 0;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--souq-muted);
+    text-decoration: none;
+}
+
+.mobile-tabbar a i {
+    font-size: 1.15rem;
+    line-height: 24px;
+}
+
+.mobile-tabbar a.active {
+    color: var(--souq-primary);
+}
+
+.mobile-tabbar a.active .avatar {
+    box-shadow: 0 0 0 2px var(--souq-primary);
+}
+
+.tabbar-sell-btn {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    margin-top: -24px;
+    border: 4px solid #fff;
+    border-radius: 50%;
+    color: var(--souq-ink);
+    background: var(--souq-accent);
+    box-shadow: 0 6px 14px rgb(245 158 11 / 40%);
+    font-size: 1.1rem;
+}
+
+.mobile-tabbar .tabbar-sell {
+    color: var(--souq-ink);
+}
+
+@media (max-width: 575.98px) {
+    .hero {
+        padding: 2rem 1.25rem;
+    }
+
+    .hero .hero-search > span {
+        display: none !important;
+    }
+
+    .hero .hero-search .btn {
+        padding-inline: 1rem !important;
+    }
+}

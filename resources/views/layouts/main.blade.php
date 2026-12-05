@@ -21,67 +21,125 @@
     <link rel="stylesheet" href="{{ asset('css/main.css') }}?v=2">
 </head>
 <body>
-    <nav class="navbar navbar-expand-lg souq-navbar sticky-top">
+    @php
+        $initial = Auth::check() ? Str::upper(Str::substr(Auth::user()->name, 0, 1)) : null;
+    @endphp
+    <nav class="navbar navbar-expand-lg souq-navbar sticky-top" aria-label="Main navigation">
         <div class="container">
-            <a class="navbar-brand" href="{{ route('index') }}">
+            <a class="navbar-brand me-lg-4" href="{{ route('index') }}">
                 <img src="{{ url('logo.png') }}" alt="Souq" height="40">
             </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
 
-            <div class="collapse navbar-collapse" id="mainNav">
-                <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-lg-1">
-                    <li class="nav-item">
-                        <a class="nav-link @if(request()->routeIs('listing')) active @endif" href="{{ route('listing') }}">Browse</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link @if(request()->routeIs('howto')) active @endif" href="{{ route('howto') }}">How To</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="https://bookshop.iium.edu.my" target="_blank" rel="noopener">Bookshop</a>
-                    </li>
-                </ul>
+            {{-- Mobile: quick search + menu button --}}
+            <div class="d-flex align-items-center gap-2 d-lg-none">
+                <a href="{{ route('listing') }}" class="icon-btn" aria-label="Search ads"><i class="fas fa-search"></i></a>
+                <button class="icon-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#mainNav" aria-controls="mainNav" aria-label="Open menu">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
 
-                @unless(request()->routeIs('index', 'listing'))
-                <form class="d-flex nav-search flex-grow-1 me-lg-3 mb-2 mb-lg-0" action="{{ route('listing') }}" method="get" role="search">
-                    <div class="input-group">
-                        <span class="input-group-text bg-white"><i class="fas fa-search text-muted"></i></span>
-                        <input class="form-control border-start-0" type="search" name="q" placeholder="Search ads..." aria-label="Search ads">
+            <div class="offcanvas offcanvas-end souq-drawer" tabindex="-1" id="mainNav" aria-labelledby="mainNavLabel">
+                <div class="offcanvas-header">
+                    <img src="{{ url('logo.png') }}" alt="Souq" height="34" id="mainNavLabel">
+                    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close menu"></button>
+                </div>
+
+                <div class="offcanvas-body align-items-lg-center">
+                    {{-- Mobile: account card --}}
+                    <div class="drawer-account d-lg-none">
+                        @auth
+                            <a href="{{ route('dashboard') }}" class="d-flex align-items-center gap-3 text-decoration-none">
+                                <span class="avatar">{{ $initial }}</span>
+                                <span class="min-w-0">
+                                    <span class="d-block fw-bold text-body text-truncate">{{ Auth::user()->name }}</span>
+                                    <span class="d-block small text-muted-souq text-truncate">{{ Auth::user()->email }}</span>
+                                </span>
+                                <i class="fas fa-chevron-right ms-auto text-muted-souq"></i>
+                            </a>
+                        @else
+                            <p class="fw-semibold mb-1">Welcome to Souq</p>
+                            <p class="small text-muted-souq mb-3">Log in to post ads, save likes and see sellers' phone numbers.</p>
+                            <div class="d-flex gap-2">
+                                <a href="{{ route('login') }}" class="btn btn-primary flex-fill">Log in</a>
+                                <a href="{{ route('register') }}" class="btn btn-outline-primary flex-fill">Sign up</a>
+                            </div>
+                        @endauth
                     </div>
-                </form>
-                @endunless
 
-                <ul class="navbar-nav align-items-lg-center gap-lg-2">
+                    <div class="drawer-label d-lg-none">Explore</div>
+                    <ul class="navbar-nav me-auto gap-lg-1">
+                        <li class="nav-item d-lg-none">
+                            <a class="nav-link @if(request()->routeIs('index')) active @endif" href="{{ route('index') }}"><i class="fas fa-home nav-icon"></i>Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @if(request()->routeIs('listing')) active @endif" href="{{ route('listing') }}"><i class="fas fa-th-large nav-icon"></i>Browse</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @if(request()->routeIs('howto')) active @endif" href="{{ route('howto') }}"><i class="far fa-question-circle nav-icon"></i>How To</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="https://bookshop.iium.edu.my" target="_blank" rel="noopener"><i class="fas fa-book nav-icon"></i>Bookshop <i class="fas fa-external-link-alt small ms-1 opacity-50 d-lg-none"></i></a>
+                        </li>
+                    </ul>
+
+                    @unless(request()->routeIs('index', 'listing'))
+                    <form class="nav-search flex-grow-1 me-lg-3 d-none d-lg-flex" action="{{ route('listing') }}" method="get" role="search">
+                        <div class="input-group">
+                            <span class="input-group-text bg-white"><i class="fas fa-search text-muted"></i></span>
+                            <input class="form-control border-start-0" type="search" name="q" placeholder="Search ads..." aria-label="Search ads">
+                        </div>
+                    </form>
+                    @endunless
+
                     @auth
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" id="userMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <span class="avatar" style="width:30px;height:30px;font-size:.8rem">{{ Str::upper(Str::substr(Auth::user()->name, 0, 1)) }}</span>
-                            {{ Str::limit(Auth::user()->name, 18) }}
-                        </a>
-                        <ul class="dropdown-menu dropdown-menu-end shadow-sm" aria-labelledby="userMenu">
-                            <li><a class="dropdown-item" href="{{ route('dashboard') }}"><i class="fas fa-th-large fa-fw me-2"></i>My Dashboard</a></li>
-                            <li><a class="dropdown-item" href="{{ route('like.list') }}"><i class="far fa-heart fa-fw me-2"></i>My Likes</a></li>
-                            <li><a class="dropdown-item" href="{{ route('profile.index', ['id' => Auth::id()]) }}"><i class="far fa-user fa-fw me-2"></i>Public Profile</a></li>
-                            <li><a class="dropdown-item" href="{{ route('account.edit') }}"><i class="fas fa-cog fa-fw me-2"></i>Account Settings</a></li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li>
-                                <form method="POST" action="{{ route('logout') }}">
-                                    @csrf
-                                    <button type="submit" class="dropdown-item"><i class="fas fa-sign-out-alt fa-fw me-2"></i>{{ __('Log Out') }}</button>
-                                </form>
-                            </li>
-                        </ul>
-                    </li>
+                    {{-- Mobile: account links --}}
+                    <div class="drawer-label d-lg-none">My account</div>
+                    <ul class="navbar-nav d-lg-none">
+                        <li class="nav-item"><a class="nav-link @if(request()->routeIs('dashboard')) active @endif" href="{{ route('dashboard') }}"><i class="fas fa-store nav-icon"></i>My ads</a></li>
+                        <li class="nav-item"><a class="nav-link @if(request()->routeIs('like.list')) active @endif" href="{{ route('like.list') }}"><i class="far fa-heart nav-icon"></i>My likes</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{{ route('profile.index', ['id' => Auth::id()]) }}"><i class="far fa-user nav-icon"></i>Public profile</a></li>
+                        <li class="nav-item"><a class="nav-link @if(request()->routeIs('account.edit')) active @endif" href="{{ route('account.edit') }}"><i class="fas fa-cog nav-icon"></i>Account settings</a></li>
+                        <li class="nav-item">
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <button type="submit" class="nav-link text-danger w-100 text-start"><i class="fas fa-sign-out-alt nav-icon"></i>Log out</button>
+                            </form>
+                        </li>
+                    </ul>
                     @endauth
-                    @guest
-                    <li class="nav-item"><a class="nav-link" href="{{ route('login') }}">Log in</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{{ route('register') }}">Sign up</a></li>
-                    @endguest
-                    <li class="nav-item">
-                        <a href="{{ route('ads') }}" class="btn btn-accent"><i class="far fa-edit me-1"></i> Post Free Ad</a>
-                    </li>
-                </ul>
+
+                    {{-- Desktop: account menu --}}
+                    <ul class="navbar-nav align-items-center gap-2 d-none d-lg-flex">
+                        @auth
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" id="userMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <span class="avatar avatar-sm">{{ $initial }}</span>
+                                {{ Str::limit(Auth::user()->name, 18) }}
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end shadow-sm" aria-labelledby="userMenu">
+                                <li><a class="dropdown-item" href="{{ route('dashboard') }}"><i class="fas fa-store fa-fw me-2"></i>My ads</a></li>
+                                <li><a class="dropdown-item" href="{{ route('like.list') }}"><i class="far fa-heart fa-fw me-2"></i>My likes</a></li>
+                                <li><a class="dropdown-item" href="{{ route('profile.index', ['id' => Auth::id()]) }}"><i class="far fa-user fa-fw me-2"></i>Public profile</a></li>
+                                <li><a class="dropdown-item" href="{{ route('account.edit') }}"><i class="fas fa-cog fa-fw me-2"></i>Account settings</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form method="POST" action="{{ route('logout') }}">
+                                        @csrf
+                                        <button type="submit" class="dropdown-item text-danger"><i class="fas fa-sign-out-alt fa-fw me-2"></i>{{ __('Log Out') }}</button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </li>
+                        @else
+                        <li class="nav-item"><a class="nav-link" href="{{ route('login') }}">Log in</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{{ route('register') }}">Sign up</a></li>
+                        @endauth
+                    </ul>
+
+                    <div class="drawer-cta ms-lg-2">
+                        <a href="{{ route('ads') }}" class="btn btn-accent w-100"><i class="fas fa-plus me-1"></i> Post Free Ad</a>
+                    </div>
+                </div>
             </div>
         </div>
     </nav>
@@ -91,6 +149,19 @@
     </main>
 
     @include('layouts.footer')
+
+    {{-- Mobile bottom tab bar --}}
+    <nav class="mobile-tabbar d-lg-none" aria-label="Quick navigation">
+        <a href="{{ route('index') }}" class="@if(request()->routeIs('index')) active @endif"><i class="fas fa-home"></i><span>Home</span></a>
+        <a href="{{ route('listing') }}" class="@if(request()->routeIs('listing', 'product')) active @endif"><i class="fas fa-th-large"></i><span>Browse</span></a>
+        <a href="{{ route('ads') }}" class="tabbar-sell" aria-label="Post a free ad"><span class="tabbar-sell-btn"><i class="fas fa-plus"></i></span><span>Sell</span></a>
+        <a href="{{ route('like.list') }}" class="@if(request()->routeIs('like.list')) active @endif"><i class="far fa-heart"></i><span>Likes</span></a>
+        @auth
+            <a href="{{ route('dashboard') }}" class="@if(request()->routeIs('dashboard', 'account.edit', 'ads.edit', 'ads.image')) active @endif"><span class="avatar avatar-xs">{{ $initial }}</span><span>Me</span></a>
+        @else
+            <a href="{{ route('login') }}" class="@if(request()->routeIs('login', 'register')) active @endif"><i class="far fa-user"></i><span>Log in</span></a>
+        @endauth
+    </nav>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
 
